@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motif — Background Pattern Generator</title>
+<link rel="icon" type="image/png" href="assets/icon.png">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#08090b;--panel:#0f1114;--panel-2:#16191d;
+    --border:#22262c;--border-hi:#333940;
+    --text:#e7e9ec;--muted:#838a93;
+    --lime:#c8ff3e;--lime-soft:rgba(200,255,62,.10);
+  }
+  html,body{height:100%}
+  body{
+    background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    font-size:13px;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased;
+  }
+  [hidden]{display:none!important}
+
+  header{
+    flex:0 0 56px;height:56px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 16px;background:var(--panel);border-bottom:1px solid var(--border);gap:12px;
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-.02em;font-size:15px}
+  .brand svg{color:var(--lime);display:block;flex:0 0 auto}
+  .brand em{font-style:normal;color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-left:4px}
+  .actions{display:flex;align-items:center;gap:8px}
+  .btn{
+    background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+    padding:8px 14px;border-radius:8px;font:inherit;font-weight:500;font-size:12.5px;
+    cursor:pointer;transition:background .15s,border-color .15s,color .15s;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:hover{background:#1c2026;border-color:var(--border-hi)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--lime);color:#0a0b0d;border-color:var(--lime);font-weight:700}
+  .btn.primary:hover{background:#d8ff72;border-color:#d8ff72}
+  .btn.icon-btn{width:34px;height:34px;padding:0;justify-content:center}
+
+  main{flex:1;display:flex;min-height:0}
+  aside{
+    width:352px;flex:0 0 352px;background:var(--panel);border-right:1px solid var(--border);
+    overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 40px;
+  }
+  aside::-webkit-scrollbar{width:10px}
+  aside::-webkit-scrollbar-track{background:transparent}
+  aside::-webkit-scrollbar-thumb{background:#23282f;border-radius:10px;border:3px solid var(--panel)}
+  aside::-webkit-scrollbar-thumb:hover{background:#31373f}
+
+  .section{margin-bottom:20px}
+  .section h2{
+    font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px;
+  }
+  .section h2::after{content:'';flex:1;height:1px;background:var(--border)}
+
+  .pat-search{
+    width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+    border-radius:8px;padding:7px 10px;font:inherit;font-size:12px;margin-bottom:8px;
+    outline:none;transition:border-color .15s;
+  }
+  .pat-search:focus{border-color:var(--lime)}
+  .pat-search::placeholder{color:var(--muted)}
+
+  .patterns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .pat-btn{
+    background:var(--panel-2);border:1px solid var(--border);color:var(--muted);
+    padding:7px 1px 6px;border-radius:8px;font:inherit;font-size:9px;font-weight:500;
+    cursor:pointer;transition:.15s;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:3px;line-height:1.15;text-align:center;
+  }
+  .pat-btn span{line-height:1.1;word-break:break-word}
+  .pat-btn svg{display:block;flex:0 0 auto}
+  .pat-btn:hover{border-color:var(--border-hi);color:var(--text)}
+  .pat-btn.active{
+    background:var(--lime-soft);border-color:var(--lime);color:var(--lime);font-weight:600;
+  }
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:11px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:10.5px;color:var(--muted);font-weight:500}
+  input[type=number],input[type=text],select{
+    width:100%;background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+    border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;
+    font-variant-numeric:tabular-nums;outline:none;transition:border-color .15s;
+  }
+  input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--lime)}
+  select{cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:28px}
+  input[type=color]{
+    -webkit-appearance:none;appearance:none;width:100%;height:34px;padding:3px;
+    border:1px solid var(--border);border-radius:8px;background:var(--panel-2);
+    cursor:pointer;transition:border-color .15s;
+  }
+  input[type=color]:hover{border-color:var(--border-hi)}
+  input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  input[type=color]::-webkit-color-swatch{border:none;border-radius:5px}
+  input[type=color]::-moz-color-swatch{border:none;border-radius:5px}
+
+  .palette-head{display:flex;justify-content:space-between;align-items:center;margin:10px 0 7px;color:var(--muted);font-size:10.5px}
+  .palette-hint{opacity:.7}
+  .palette-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
+  .palette-chip{height:25px;min-width:0;border:1px solid var(--border-hi);border-radius:6px;cursor:pointer;padding:0;overflow:hidden;transition:transform .12s,border-color .12s}
+  .palette-chip:hover{transform:translateY(-1px);border-color:var(--lime)}
+  .palette-chip:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+  .presets{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+  .presets button{
+    background:var(--panel-2);border:1px solid var(--border);color:var(--muted);
+    font:inherit;font-size:10.5px;padding:5px 7px;border-radius:6px;cursor:pointer;transition:.15s;
+  }
+  .presets button:hover{color:var(--text);border-color:var(--border-hi)}
+  .presets button.active{background:var(--lime-soft);border-color:var(--lime);color:var(--lime);font-weight:600}
+
+  .ctrl{margin-bottom:12px}
+  .ctrl label{
+    display:flex;justify-content:space-between;align-items:baseline;
+    margin-bottom:6px;color:var(--muted);font-size:11px;font-weight:500;
+  }
+  .ctrl .val{color:var(--lime);font-weight:700;font-variant-numeric:tabular-nums;font-size:11px}
+
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:3px;
+    background:#262b31;outline:none;cursor:pointer;display:block;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
+    background:var(--lime);border:2px solid var(--panel);
+    box-shadow:0 0 0 1.5px var(--lime);cursor:grab;transition:transform .12s;
+  }
+  input[type=range]::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.15)}
+  input[type=range]::-moz-range-thumb{
+    width:12px;height:12px;border-radius:50%;background:var(--lime);
+    border:2px solid var(--panel);box-shadow:0 0 0 1.5px var(--lime);cursor:grab;
+  }
+  input[type=range]::-moz-range-track{height:4px;background:#262b31;border-radius:3px}
+
+  .check{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;cursor:pointer;margin-top:10px;user-select:none}
+  .check:hover{color:var(--text)}
+  input[type=checkbox]{accent-color:var(--lime);width:14px;height:14px;cursor:pointer}
+
+  .stage{
+    flex:1;min-width:0;display:flex;flex-direction:column;padding:20px;gap:12px;
+    background:radial-gradient(circle at 50% 35%,#101317 0%,#08090b 68%);overflow:hidden;
+  }
+  .canvas-area{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .canvas-wrap{
+    line-height:0;border-radius:3px;overflow:hidden;
+    box-shadow:0 24px 70px -24px rgba(0,0,0,.95),0 0 0 1px var(--border);
+    background-color:#111418;
+    background-image:
+      linear-gradient(45deg,#191d22 25%,transparent 25%),
+      linear-gradient(-45deg,#191d22 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#191d22 75%),
+      linear-gradient(-45deg,transparent 75%,#191d22 75%);
+    background-size:16px 16px;
+    background-position:0 0,0 8px,8px -8px,-8px 0;
+  }
+  #preview{display:block}
+  .info{
+    flex:0 0 auto;text-align:center;color:var(--muted);font-size:11.5px;
+    font-variant-numeric:tabular-nums;letter-spacing:.02em;
+  }
+  .info b{color:var(--lime);font-weight:600}
+
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    background:var(--panel-2);border:1px solid var(--lime);color:var(--text);
+    padding:9px 16px;border-radius:9px;font-size:12px;z-index:150;
+    box-shadow:0 10px 30px rgba(0,0,0,.55);
+    transition:opacity .25s, transform .25s;opacity:1;
+  }
+  .toast.hide{opacity:0;transform:translateX(-50%) translateY(8px);pointer-events:none}
+
+  /* preset dropdown */
+  .header-preset-wrap{position:relative}
+  .preset-menu{
+    position:absolute;top:calc(100% + 8px);right:0;width:280px;
+    background:var(--panel);border:1px solid var(--border-hi);border-radius:10px;
+    padding:10px;box-shadow:0 20px 40px rgba(0,0,0,.6);z-index:60;
+  }
+  .preset-save{display:flex;gap:6px;margin-bottom:8px}
+  .preset-save input{flex:1;padding:6px 8px;font-size:12px}
+  .preset-save button{
+    background:var(--lime);color:#0a0b0d;border:none;border-radius:6px;
+    padding:6px 12px;font:inherit;font-weight:700;font-size:11.5px;cursor:pointer;
+  }
+  .preset-save button:hover{background:#d8ff72}
+  .preset-list{max-height:280px;overflow-y:auto}
+  .preset-row{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+  .preset-load{
+    flex:1;background:var(--panel-2);border:1px solid var(--border);color:var(--text);
+    padding:7px 10px;border-radius:6px;font:inherit;font-size:12px;cursor:pointer;
+    text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .preset-load:hover{border-color:var(--border-hi)}
+  .preset-del{
+    background:transparent;border:1px solid var(--border);color:var(--muted);
+    width:26px;height:28px;border-radius:6px;cursor:pointer;font-size:14px;line-height:1;
+  }
+  .preset-del:hover{color:#ff6b6b;border-color:#ff6b6b}
+  .preset-empty{text-align:center;color:var(--muted);font-size:11.5px;padding:14px 0}
+
+  /* welcome popup - image left 4:5, fade to text, scrollable text */
+  .welcome-overlay{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(0,0,0,0.75);
+    display:flex;align-items:center;justify-content:center;
+    padding:20px;
+  }
+  .welcome-card{
+    position:relative;width:100%;max-width:880px;
+    height:min(560px, 88vh);
+    background:var(--panel);border:1px solid var(--border-hi);border-radius:16px;
+    display:grid;grid-template-columns:auto 1fr;
+    overflow:hidden;
+  }
+  .welcome-close{
+    position:absolute;top:12px;right:12px;z-index:2;
+    background:rgba(0,0,0,0.4);border:1px solid var(--border);color:#fff;
+    width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:18px;line-height:1;
+  }
+  /* LEFT IMAGE - 4:5, maxed, center crop */
+  .welcome-image{
+    position:relative;height:100%;
+    aspect-ratio:4 / 5;
+    background:#0a0b0e;overflow:hidden;
+  }
+  .welcome-image img{
+    display:block;width:100%;height:100%;
+    object-fit:cover; /* crops sides/top-bottom, keeps middle */
+    object-position:center; /* pick the middle of the image */
+  }
+  /* FADING GRADING - left transparent to right full */
+  .welcome-image::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to right, transparent 0%, transparent 45%, var(--panel) 92%, var(--panel) 100%);
+  }
+  /* RIGHT TEXT - scrolls when it hits the card height */
+  .welcome-body{
+    padding:32px;display:flex;flex-direction:column;gap:12px;
+    overflow-y:auto;min-height:0;overscroll-behavior:contain;
+  }
+  .welcome-body::-webkit-scrollbar{width:6px}
+  .welcome-body::-webkit-scrollbar-thumb{background:#23282f;border-radius:10px}
+  .welcome-body h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+  .welcome-body p{font-size:13.5px;line-height:1.6;color:var(--muted)}
+  .welcome-actions{display:flex;gap:10px;align-items:center;margin-top:8px}
+  .discord-btn{
+    background: #3449eb;border:1px solid var(--border);color:var(--text);
+    padding:8px 14px;border-radius:8px;font:inherit;font-weight:500;font-size:12.5px;
+    cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+  .discord-btn:hover{
+    background: #2232ab;
+    border-color:var(--border-hi)
+  }
+
+  @media (max-width:640px){
+    .welcome-card{
+      grid-template-columns:1fr;grid-template-rows:auto 1fr;
+      height:min(88vh, 640px);max-width:420px;
+    }
+    .welcome-image{
+      width:100%;height:auto;/*max-height:260px;*/
+      aspect-ratio:4 / 5;
+    }
+    /* on mobile fade goes bottom instead of right */
+    .welcome-image::after{
+      background:linear-gradient(to bottom, transparent 0%, transparent 45%, var(--panel) 92%, var(--panel) 100%);
+    }
+    .welcome-body{padding:22px}
+  }
+
+  @media (max-width:880px){
+    main{flex-direction:column-reverse}
+    aside{width:100%;flex:0 0 auto;max-height:50vh;border-right:none;border-top:1px solid var(--border)}
+    .stage{padding:14px}
+    .brand em{display:none}
+  }
+  @media (max-width:640px){
+    .actions .btn{padding:8px 10px;font-size:12px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <circle cx="4" cy="4" r="1.9"/><circle cx="10" cy="4" r="1.9"/><circle cx="16" cy="4" r="1.9"/>
+      <circle cx="4" cy="10" r="1.9"/><circle cx="10" cy="10" r="1.9"/><circle cx="16" cy="10" r="1.9"/>
+      <circle cx="4" cy="16" r="1.9"/><circle cx="10" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/>
+    </svg>
+    Motif <em>Pattern Studio</em>
+  </div>
+  <div class="actions">
+    <button class="btn icon-btn" id="helpBtn" title="About Motif" aria-label="About">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12" y2="17"/></svg>
+    </button>
+    <div class="header-preset-wrap">
+      <button class="btn icon-btn" id="presetsBtn" title="Saved presets" aria-label="Presets">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      </button>
+      <div class="preset-menu" id="presetMenu" hidden>
+        <div class="preset-save">
+          <input type="text" id="presetName" placeholder="Name your preset…" maxlength="40">
+          <button type="button" id="presetSaveBtn">Save</button>
+        </div>
+        <div class="preset-list" id="presetList"></div>
+      </div>
+    </div>
+    <button class="btn" id="reset">Reset</button>
+    <button class="btn" id="randomize">Shuffle</button>
+    <button class="btn" id="dlSvg">SVG</button>
+    <button class="btn primary" id="dlPng">Download PNG</button>
+  </div>
+</header>
+
+<main>
+  <aside>
+    <div class="section">
+      <h2>Pattern</h2>
+      <input type="search" id="patSearch" class="pat-search" placeholder="Search patterns…" aria-label="Search patterns">
+      <div class="patterns" id="patterns"></div>
+    </div>
+
+    <div class="section">
+      <h2>Canvas</h2>
+      <div class="row2">
+        <div class="field"><label for="w">Width</label><input type="number" id="w" min="16" max="8192" step="1" value="1600"></div>
+        <div class="field"><label for="h">Height</label><input type="number" id="h" min="16" max="8192" step="1" value="1000"></div>
+      </div>
+      <div class="presets" id="presets"></div>
+      <div class="row2">
+        <div class="field">
+          <label for="ratio">Aspect ratio</label>
+          <select id="ratio">
+            <option value="">Free / custom</option>
+            <optgroup label="Screens">
+              <option value="16:9">16:9 — widescreen</option>
+              <option value="16:10">16:10 — laptop</option>
+              <option value="21:9">21:9 — ultrawide</option>
+              <option value="4:3">4:3 — classic</option>
+              <option value="3:2">3:2 — photo</option>
+              <option value="1:1">1:1 — square</option>
+              <option value="9:16">9:16 — portrait / story</option>
+              <option value="4:5">4:5 — Instagram</option>
+            </optgroup>
+            <optgroup label="Paper — portrait">
+              <option value="A4P">A4 portrait</option>
+              <option value="A3P">A3 portrait</option>
+              <option value="A5P">A5 portrait</option>
+              <option value="LetterP">US Letter portrait</option>
+              <option value="LegalP">US Legal portrait</option>
+              <option value="TabloidP">Tabloid portrait</option>
+            </optgroup>
+            <optgroup label="Paper — landscape">
+              <option value="A4L">A4 landscape</option>
+              <option value="A3L">A3 landscape</option>
+              <option value="A5L">A5 landscape</option>
+              <option value="LetterL">US Letter landscape</option>
+              <option value="LegalL">US Legal landscape</option>
+              <option value="TabloidL">Tabloid landscape</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field">
+          <label for="dpi">Paper DPI</label>
+          <select id="dpi">
+            <option value="72">72 — screen</option>
+            <option value="150">150 — draft</option>
+            <option value="300" selected>300 — print</option>
+            <option value="600">600 — hi-res</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="scale">Export scale</label>
+        <select id="scale">
+          <option value="1">1× — native</option>
+          <option value="2">2× — retina</option>
+          <option value="3">3× — print</option>
+          <option value="4">4× — ultra</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Colors</h2>
+      <div class="row2">
+        <div class="field"><label for="bg">Background</label><input type="color" id="bg" value="#0b0d10"></div>
+        <div class="field"><label for="fg">Pattern</label><input type="color" id="fg" value="#c8ff3e"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="bg2">BG accent (3D)</label><input type="color" id="bg2" value="#1a2230"></div>
+        <div class="field"><label for="fg2">FG accent (3D)</label><input type="color" id="fg2" value="#7ad900"></div>
+      </div>
+      <div class="palette-head"><span>Quick palettes</span><span class="palette-hint">Click to apply</span></div>
+      <div class="palette-list" id="paletteList" aria-label="Quick color palettes"></div>
+      <label class="check"><input type="checkbox" id="gradientBg"> Gradient background</label>
+      <div class="ctrl" id="gradientAngleCtrl" hidden>
+        <label for="gradientAngle">Gradient angle <span class="val" id="gradientAngleVal">135°</span></label>
+        <input type="range" id="gradientAngle" min="0" max="360" value="135">
+      </div>
+      <div class="ctrl">
+        <label for="opacity">Opacity <span class="val" id="opacityVal">100%</span></label>
+        <input type="range" id="opacity" min="0" max="100" value="100">
+      </div>
+      <label class="check"><input type="checkbox" id="patGradient"> Pattern color gradient</label>
+      <div class="field" id="patGradientTypeField" hidden>
+        <label for="patGradientType">Gradient shape</label>
+        <select id="patGradientType">
+          <option value="linear">Linear</option>
+          <option value="radial">Radial / circular</option>
+        </select>
+      </div>
+      <div class="field" id="patGradientPresetField" hidden>
+        <label for="patGradientPreset">Position preset</label>
+        <select id="patGradientPreset">
+          <option value="custom">Custom position</option>
+          <option value="center">Center</option>
+          <option value="top">Top</option>
+          <option value="bottom">Bottom</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+          <option value="top-left">Top left corner</option>
+          <option value="top-right">Top right corner</option>
+          <option value="bottom-left">Bottom left corner</option>
+          <option value="bottom-right">Bottom right corner</option>
+        </select>
+      </div>
+      <div class="ctrl" id="patGradientXCtrl" hidden>
+        <label for="patGradientX">Gradient position X <span class="val" id="patGradientXVal">50%</span></label>
+        <input type="range" id="patGradientX" min="0" max="100" value="50">
+      </div>
+      <div class="ctrl" id="patGradientYCtrl" hidden>
+        <label for="patGradientY">Gradient position Y <span class="val" id="patGradientYVal">50%</span></label>
+        <input type="range" id="patGradientY" min="0" max="100" value="50">
+      </div>
+      <div class="ctrl" id="patGradientAngleCtrl" hidden>
+        <label for="patGradientAngle">Rotation <span class="val" id="patGradientAngleVal">135°</span></label>
+        <input type="range" id="patGradientAngle" min="0" max="360" value="135">
+      </div>
+      <div class="ctrl" id="patGradientSizeCtrl" hidden>
+        <label for="patGradientSize">Gradient size <span class="val" id="patGradientSizeVal">70%</span></label>
+        <input type="range" id="patGradientSize" min="10" max="200" value="70">
+      </div>
+      <div class="field" id="patGradientModeField" hidden style="margin-bottom:11px">
+        <label for="patGradientMode">Pattern gradient colors</label>
+        <select id="patGradientMode">
+          <option value="same">Transparent FG to solid FG</option>
+          <option value="fg-fg2">FG to FG accent (two colors)</option>
+        </select>
+      </div>
+      <div class="ctrl" id="patGradientStartCtrl" hidden>
+        <label for="patGradientStart">Start opacity <span class="val" id="patGradientStartVal">0%</span></label>
+        <input type="range" id="patGradientStart" min="0" max="100" value="0">
+      </div>
+      <div class="ctrl" id="patGradientEndCtrl" hidden>
+        <label for="patGradientEnd">End opacity <span class="val" id="patGradientEndVal">100%</span></label>
+        <input type="range" id="patGradientEnd" min="0" max="100" value="100">
+      </div>
+      <label class="check"><input type="checkbox" id="transparent"> Transparent background</label>
+    </div>
+
+    <div class="section">
+      <h2>Base geometry</h2>
+      <div class="ctrl">
+        <label for="spacing">Spacing <span class="val" id="spacingVal">36</span></label>
+        <input type="range" id="spacing" min="4" max="200" value="36">
+      </div>
+      <div class="ctrl">
+        <label for="angle">Rotation <span class="val" id="angleVal">0°</span></label>
+        <input type="range" id="angle" min="0" max="180" value="0">
+      </div>
+      <div class="ctrl">
+        <label for="offsetX">Offset X <span class="val" id="offsetXVal">0</span></label>
+        <input type="range" id="offsetX" min="-300" max="300" value="0">
+      </div>
+      <div class="ctrl">
+        <label for="offsetY">Offset Y <span class="val" id="offsetYVal">0</span></label>
+        <input type="range" id="offsetY" min="-300" max="300" value="0">
+      </div>
+      <div class="field" id="lineCapField" style="margin-bottom:11px">
+        <label for="lineCap">Line cap</label>
+        <select id="lineCap"><option value="butt">Butt</option><option value="round">Round</option><option value="square">Square</option></select>
+      </div>
+      <div class="field" id="lineJoinField" style="margin-bottom:11px">
+        <label for="lineJoin">Line join</label>
+        <select id="lineJoin"><option value="miter">Miter</option><option value="round">Round</option><option value="bevel">Bevel</option></select>
+      </div>
+      <label class="check" id="staggerCtrl"><input type="checkbox" id="stagger" checked> Stagger alternate rows</label>
+      <label class="check" id="jitterCtrl" style="margin-top:10px"><input type="checkbox" id="jitter"> Jitter positions</label>
+      <label class="check"><input type="checkbox" id="mirrorX"> Mirror horizontally</label>
+      <label class="check"><input type="checkbox" id="mirrorY"> Mirror vertically</label>
+    </div>
+
+    <div class="section">
+      <h2>Advanced</h2>
+      <div class="field" style="margin-bottom:11px">
+        <label for="dashPattern">Stroke style</label>
+        <select id="dashPattern">
+          <option value="solid">Solid</option>
+          <option value="dashed">Dashed</option>
+          <option value="dotted">Dotted</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label for="skewX">Skew X <span class="val" id="skewXVal">0°</span></label>
+        <input type="range" id="skewX" min="-60" max="60" value="0">
+      </div>
+      <div class="ctrl">
+        <label for="skewY">Skew Y <span class="val" id="skewYVal">0°</span></label>
+        <input type="range" id="skewY" min="-60" max="60" value="0">
+      </div>
+      <div class="ctrl">
+        <label for="vscale">Vertical scale <span class="val" id="vscaleVal">100%</span></label>
+        <input type="range" id="vscale" min="20" max="200" value="100">
+      </div>
+      <div class="field" style="margin-bottom:11px">
+        <label for="blendMode">Blend mode</label>
+        <select id="blendMode">
+          <option value="source-over">Normal</option>
+          <option value="multiply">Multiply</option>
+          <option value="screen">Screen</option>
+          <option value="overlay">Overlay</option>
+          <option value="darken">Darken</option>
+          <option value="lighten">Lighten</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label for="grain">Grain overlay <span class="val" id="grainVal">0</span></label>
+        <input type="range" id="grain" min="0" max="100" value="0">
+      </div>
+      <div class="ctrl">
+        <label for="vignette">Vignette <span class="val" id="vignetteVal">0</span></label>
+        <input type="range" id="vignette" min="0" max="100" value="0">
+      </div>
+    </div>
+
+    <div class="section" id="patGeoSection" hidden>
+      <h2 id="patGeoTitle">Pattern geometry</h2>
+      <div id="patGeoControls"></div>
+    </div>
+  </aside>
+
+  <div class="stage">
+    <div class="canvas-area" id="canvasArea">
+      <div class="canvas-wrap"><canvas id="preview"></canvas></div>
+    </div>
+    <div class="info" id="info"></div>
+  </div>
+</main>
+
+<div class="toast hide" id="toast" hidden></div>
+
+<!-- Welcome popup -->
+<div class="welcome-overlay" id="welcomeOverlay" hidden>
+  <div class="welcome-card" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <button class="welcome-close" id="welcomeClose" aria-label="Close">×</button>
+
+    <!-- LEFT: your PNG, 4:5, center-cropped -->
+    <!-- Save your drawing as welcome.png in the same folder as this HTML -->
+    <div class="welcome-image">
+      <img src="assets/npc_22.png" alt="My drawing">
+    </div>
+
+    <!-- RIGHT: scrollable when it overflows -->
+    <div class="welcome-body">
+      <h1 id="welcomeTitle">Welcome to Motif</h1>
+      <p>
+        Hiii, welcome to Motif! This website is mainly purposed to make deisngers work easier for making background with patterns ok
+        <br>
+        <br>
+        this is fully free ok, no one have to pay here. Instead join my discord server (not yet) to get more info about this website AND get more friends that also designs
+        <br>
+        <br>
+        and hey, you're an artist? Join the discord too!
+        <br>
+        <br>
+        i used sunbringer's offical art for now, i'll put my own next time!
+      </p>
+      <div class="welcome-actions">
+        <a class="discord-btn" href="https://discord.gg/YOUR-INVITE-HERE" target="_blank" rel="noopener">Join our Discord</a>
+        <button class="btn primary" id="welcomeStart">Start creating →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2;
+const $ = (s) => document.querySelector(s);
+
+/* ============================================================
+   PATTERN DEFINITIONS
+   ============================================================ */
+const G = (key, label, min, max, step, def, opts = {}) =>
+  Object.assign({ key, label, min, max, step, def }, opts);
+
+const PATTERNS = {
+  dots:       { name:'Dots',       hasStroke:false, stagger:true, geo:[ G('weight','Dot radius',1,120,1,6,{ratio:0.5}) ] },
+  grid:       { name:'Grid',       hasStroke:true,  geo:[ G('weight','Line width',1,40,1,3,{ratio:0.45}), G('gridRatio','Cell ratio',0.5,4,0.1,1,{abs:true}) ] },
+  lines:      { name:'Lines',      hasStroke:true,  geo:[ G('weight','Line width',1,40,1,3,{ratio:0.45}), G('lineSlope','Slope',-2,2,0.05,0,{abs:true}) ] },
+  halftone:   { name:'Halftone',   hasStroke:false, geo:[ G('weight','Max radius',1,40,1,10,{ratio:0.5}), G('htAngle','Gradient angle',0,360,5,135,{abs:true,unit:'°'}) ] },
+  blueprint:  { name:'Blueprint',  hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('bpMajor','Major every',2,10,1,5,{abs:true}) ] },
+  crosshatch: { name:'Crosshatch', hasStroke:true,  geo:[ G('weight','Line width',1,40,1,3,{ratio:0.45}), G('crossAngle','Angle',10,80,1,45,{abs:true,unit:'°'}) ] },
+  diagonal:   { name:'Diagonal',   hasStroke:true,  geo:[ G('weight','Line width',1,40,1,3,{ratio:0.45}), G('diagAngle','Angle',10,80,1,45,{abs:true,unit:'°'}) ] },
+  dashes:     { name:'Dashes',     hasStroke:true,  geo:[ G('weight','Line width',1,40,1,3,{ratio:0.45}), G('dashLen','Dash length',0.1,0.95,0.05,0.55,{abs:true}), G('dashGap','Gap',0.05,0.9,0.05,0.45,{abs:true}) ] },
+  zigzag:     { name:'Zigzag',     hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('zzAmp','Amplitude',0.1,0.7,0.02,0.3,{abs:true}), G('zzStep','Step',0.2,1,0.05,0.5,{abs:true}) ] },
+  chevron:    { name:'Chevron',    hasStroke:true,  geo:[ G('weight','Band width',1,30,1,6,{ratio:0.4}), G('chAmp','Amplitude',0.1,0.6,0.02,0.3,{abs:true}) ] },
+  herringbone:{ name:'Herringbone',hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('herLen','Brick length',1,4,0.1,2,{abs:true}), G('herWid','Brick width',0.2,1.5,0.05,0.6,{abs:true}) ] },
+  truchet:    { name:'Truchet',    hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('truchetRatio','Arc ratio',0.2,1,0.02,0.5,{abs:true}) ] },
+
+  circles:    { name:'Circles',    hasStroke:true,  stagger:true, geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('circleRatio','Radius ratio',0.1,0.95,0.02,0.48,{abs:true}) ] },
+  rings:      { name:'Rings',      hasStroke:true,  stagger:true, geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('ringCount','Ring count',1,8,1,3,{abs:true}), G('ringRatio','Outer ratio',0.2,0.95,0.02,0.48,{abs:true}) ] },
+  concentric: { name:'Concentric', hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('conCount','Ring count',2,20,1,6,{abs:true}), G('conRatio','Radius ratio',0.15,0.95,0.02,0.48,{abs:true}) ] },
+  diamonds:   { name:'Diamonds',   hasStroke:true,  stagger:true, geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('diamRatio','Size ratio',0.3,1.2,0.05,0.5,{abs:true}) ] },
+  squares:    { name:'Squares',    hasStroke:true,  stagger:true, geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('sqRatio','Size ratio',0.1,1,0.02,0.5,{abs:true}) ] },
+  triangles:  { name:'Triangles',  hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('triAngle','Angle',20,80,1,60,{abs:true,unit:'°'}) ] },
+  quatrefoil: { name:'Quatrefoil', hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('qtR','Square size',0.3,1.2,0.05,0.7,{abs:true}) ] },
+  star8:      { name:'Star 8',     hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('s8Outer','Outer ratio',0.2,0.5,0.02,0.45,{abs:true}), G('s8Inner','Inner ratio',0.05,0.3,0.01,0.15,{abs:true}) ] },
+  stars:      { name:'Stars',      stagger:true, geo:[ G('weight','Star size',1,40,1,6,{ratio:0.45}), G('starPoints','Points',4,16,1,8,{abs:true}), G('starInner','Inner ratio',0.1,0.8,0.02,0.3,{abs:true}) ] },
+  plus:       { name:'Plus',       geo:[ G('weight','Thickness',1,40,1,4,{ratio:0.3}), G('plusArm','Arm length',0.1,0.5,0.02,0.3,{abs:true}) ] },
+  crosses:    { name:'Crosses',    geo:[ G('weight','Thickness',1,30,1,3,{ratio:0.25}), G('crossArm','Arm ratio',0.2,0.5,0.02,0.35,{abs:true}) ] },
+  arch:       { name:'Arch',       hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('archHeight','Arch height',0.4,1.5,0.05,0.9,{abs:true}) ] },
+
+  checker:    { name:'Checker',    geo:[ G('checkerRatio','Cell ratio',0.5,4,0.1,1,{abs:true}) ] },
+  brick:      { name:'Brick',      hasStroke:true,  geo:[ G('weight','Line width',1,40,1,3,{ratio:0.45}), G('brickW','Brick width',1,4,0.1,2,{abs:true}), G('brickH','Brick height',0.3,1.5,0.05,1,{abs:true}) ] },
+  honeycomb:  { name:'Honeycomb',  hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('hexRatio','Cell ratio',0.4,1.6,0.05,1,{abs:true}) ] },
+  scales:     { name:'Scales',     hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('scaleRatio','Size ratio',0.3,1,0.02,0.5,{abs:true}), G('scaleRows','Row overlap',0.25,0.9,0.02,0.5,{abs:true}) ] },
+  plaid:      { name:'Plaid',      hasStroke:false, geo:[ G('plBand','Band width',0.1,0.8,0.02,0.4,{abs:true}), G('plGap','Gap',0.1,0.5,0.02,0.3,{abs:true}) ] },
+  tgrid:      { name:'T-Grid',     hasStroke:true,  geo:[ G('weight','Line width',1,40,1,2,{ratio:0.45}), G('tgridW','Cell width',0.5,4,0.1,1,{abs:true}), G('tgridH','Cell height',0.5,4,0.1,1,{abs:true}) ] },
+  stairs:     { name:'Stairs',     hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('stStep','Step size',0.2,1,0.05,0.5,{abs:true}) ] },
+  slats:      { name:'Slats',      hasStroke:false, geo:[ G('slatRatio','Bar width ratio',0.2,0.9,0.02,0.7,{abs:true}) ] },
+  herringbone:{ name:'Herringbone',hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('herLen','Brick length',1,4,0.1,2,{abs:true}), G('herWid','Brick width',0.2,1.5,0.05,0.6,{abs:true}) ] },
+
+  wave:       { name:'Wave',       hasStroke:true,  geo:[ G('weight','Line width',1,40,1,2,{ratio:0.45}), G('waveFreq','Wave length',1,8,0.1,2.5,{abs:true}), G('waveAmp','Amplitude',0.05,0.8,0.02,0.35,{abs:true}) ] },
+  wave3d:     { name:'3D Wave',    hasStroke:true,  geo:[ G('weight','Amplitude',1,60,1,8,{ratio:0.9}), G('waveFreq','Wave length',1,8,0.1,2.2,{abs:true}), G('waveLayers','Layers',3,14,1,7,{abs:true}), G('waveDepth','Depth',0.05,0.6,0.02,0.22,{abs:true}) ] },
+  wavesDense: { name:'Dense Waves',hasStroke:true,  geo:[ G('weight','Line width',1,40,1,2,{ratio:0.45}), G('dwFreq','Wave length',0.5,5,0.1,1.2,{abs:true}), G('dwAmp','Amplitude',0.02,0.5,0.01,0.18,{abs:true}) ] },
+  wavyGrid:   { name:'Wavy Grid',  hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('wgAmp','Amplitude',0.05,0.5,0.01,0.15,{abs:true}) ] },
+  fluted:     { name:'Fluted',     hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('flAmp','Amplitude',0.05,0.5,0.01,0.2,{abs:true}) ] },
+  ogee:       { name:'Ogee',       hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('ogAmp','Amplitude',0.1,0.9,0.02,0.5,{abs:true}) ] },
+  petals:     { name:'Petals',     hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('petCount','Petals',3,12,1,6,{abs:true}), G('petR','Petal radius',0.15,0.5,0.02,0.35,{abs:true}) ] },
+  spiral:     { name:'Spiral',     hasStroke:true,  stagger:true, geo:[ G('weight','Line width',1,30,1,1.5,{ratio:0.4}), G('spiralTurns','Turns',1,12,1,3,{abs:true}), G('spiralRatio','Radius ratio',0.15,0.95,0.02,0.48,{abs:true}) ] },
+
+  rays:       { name:'Rays',       hasStroke:true,  geo:[ G('weight','Line width',1,40,1,2,{ratio:0.45}), G('rayCount','Ray count',6,120,1,32,{abs:true}), G('rayStart','Inner radius',0,0.9,0.02,0,{abs:true}) ] },
+  sunburst:   { name:'Sunburst',   hasStroke:true,  geo:[ G('weight','Line width',1,40,1,2,{ratio:0.45}), G('sunCount','Ray count',8,120,2,48,{abs:true}), G('sunInner','Inner radius',0,0.9,0.02,0.15,{abs:true}) ] },
+  vinyl:      { name:'Vinyl',      hasStroke:true,  geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('vinylCount','Ring count',3,30,1,10,{abs:true}), G('vinylRatio','Outer ratio',0.2,0.95,0.02,0.48,{abs:true}) ] },
+
+  dotsLines:  { name:'Dots+Lines', hasStroke:true,  geo:[ G('weight','Line width',1,40,1,2,{ratio:0.45}), G('dlDotR','Dot radius',0.03,0.4,0.01,0.12,{abs:true}) ] },
+  dottedGrid: { name:'Dotted Grid',hasStroke:false, geo:[ G('weight','Dot radius',1,60,1,4,{ratio:0.4}) ] },
+  confetti:   { name:'Confetti',   geo:[ G('weight','Dot size',1,60,1,5,{ratio:0.5}), G('confDensity','Density',0.1,1,0.02,0.7,{abs:true}), G('confSpread','Spread',0.1,1,0.02,0.6,{abs:true}) ] },
+  circuit:    { name:'Circuit',    hasStroke:true,  geo:[ G('weight','Line width',1,40,1,2,{ratio:0.45}), G('circDensity','Density',0.1,1,0.02,0.5,{abs:true}), G('circPad','Pad radius',0.03,0.4,0.01,0.1,{abs:true}) ] },
+  arcs:       { name:'Arcs',       hasStroke:true,  stagger:true, geo:[ G('weight','Line width',1,30,1,2,{ratio:0.4}), G('arcRatio','Radius ratio',0.2,1,0.02,0.5,{abs:true}), G('arcSpan','Span',30,180,5,180,{abs:true,unit:'°'}) ] },
+};
+
+const ICONS = {
+  dots:`<circle cx="3" cy="3" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="3" r="1.5" fill="currentColor" stroke="none"/><circle cx="3" cy="9" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="9" r="1.5" fill="currentColor" stroke="none"/>`,
+  grid:`<path d="M0 4H12M0 8H12M4 0V12M8 0V12"/>`,
+  lines:`<path d="M1 3H11M1 6H11M1 9H11"/>`,
+  halftone:`<circle cx="2" cy="2" r="0.7" fill="currentColor" stroke="none"/><circle cx="6" cy="2" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="2" r="1.8" fill="currentColor" stroke="none"/><circle cx="2" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="6" cy="6" r="1.8" fill="currentColor" stroke="none"/><circle cx="10" cy="6" r="2.3" fill="currentColor" stroke="none"/><circle cx="2" cy="10" r="1.8" fill="currentColor" stroke="none"/><circle cx="6" cy="10" r="2.3" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="2.6" fill="currentColor" stroke="none"/>`,
+  blueprint:`<path d="M0 3H12M0 9H12M3 0V12M9 0V12" opacity=".4"/><path d="M0 6H12M6 0V12"/>`,
+  crosshatch:`<path d="M1 1L11 11M11 1L1 11"/>`,
+  diagonal:`<path d="M1 11L11 1M5 11L11 5M1 5L5 1"/>`,
+  dashes:`<path d="M1 4h3M7 4h3M1 8h3M7 8h3"/>`,
+  zigzag:`<path d="M1 8.5 3 4.5l2 4 2-4 2 4"/>`,
+  chevron:`<path d="M1 8.5 3 4.5l2 4 2-4 2 4" stroke-width="2.2"/>`,
+  herringbone:`<path d="M1 11L6 6L11 11M1 1L6 6L11 1"/>`,
+  truchet:`<path d="M1 6a5 5 0 0 1 5-5M6 11a5 5 0 0 1 5-5M1 1l3 3M11 11l-3-3"/>`,
+  circles:`<circle cx="3.5" cy="3.5" r="2.3"/><circle cx="8.5" cy="8.5" r="2.3"/>`,
+  rings:`<circle cx="6" cy="6" r="4.6"/><circle cx="6" cy="6" r="2.8"/><circle cx="6" cy="6" r="1.1"/>`,
+  concentric:`<circle cx="6" cy="6" r="5"/><circle cx="6" cy="6" r="3.2"/><circle cx="6" cy="6" r="1.4"/>`,
+  diamonds:`<path d="M6 1L10 6L6 11L2 6Z"/>`,
+  squares:`<rect x="2" y="2" width="4" height="4"/><rect x="6" y="6" width="4" height="4"/>`,
+  triangles:`<path d="M6 1.6 11 10.4H1Z"/>`,
+  quatrefoil:`<path d="M6 2.5a1.5 1.5 0 0 1 0 3 1.5 1.5 0 0 1 0-3M6 9.5a1.5 1.5 0 0 1 0-3 1.5 1.5 0 0 1 0 3M2.5 6a1.5 1.5 0 0 1 3 0 1.5 1.5 0 0 1-3 0M9.5 6a1.5 1.5 0 0 1-3 0 1.5 1.5 0 0 1 3 0" fill="currentColor" stroke="none"/>`,
+  star8:`<path d="M6 0.8L7.2 4.2L10.6 3L9.4 6.4L12.8 7.6L9.4 8.8L10.6 12.2L7.2 11L6 14.4L4.8 11L1.4 12.2L2.6 8.8L-0.8 7.6L2.6 6.4L1.4 3L4.8 4.2Z" fill="currentColor" stroke="none" transform="translate(0 -1.5) scale(.85)"/>`,
+  stars:`<path d="M6 0.8L7.1 4.9L11.2 6L7.1 7.1L6 11.2L4.9 7.1L0.8 6L4.9 4.9Z" fill="currentColor" stroke="none"/>`,
+  plus:`<path d="M6 2v8M2 6h8"/>`,
+  crosses:`<path d="M6 2v8M2 6h8" stroke-width="2.4"/>`,
+  arch:`<path d="M2 12V7a4 4 0 0 1 8 0v5"/>`,
+  checker:`<rect x="1" y="1" width="4.6" height="4.6" fill="currentColor" stroke="none"/><rect x="6.4" y="6.4" width="4.6" height="4.6" fill="currentColor" stroke="none"/>`,
+  brick:`<path d="M1 3.5h10M1 8h10M4 3.5V8M8 3.5V8M6 8v3.5M10 8v3.5M2 0v3.5"/>`,
+  honeycomb:`<path d="M6 1.2 10.2 3.6v4.8L6 10.8 1.8 8.4V3.6Z"/>`,
+  scales:`<path d="M1 6a3 3 0 0 1 6 0M5 9a3 3 0 0 1 6 0M3 10a3 3 0 0 1 6 0"/>`,
+  plaid:`<rect x="0" y="3" width="12" height="2" fill="currentColor" stroke="none" opacity=".8"/><rect x="0" y="8" width="12" height="2" fill="currentColor" stroke="none" opacity=".8"/><rect x="3" y="0" width="2" height="12" fill="currentColor" stroke="none" opacity=".5"/><rect x="8" y="0" width="2" height="12" fill="currentColor" stroke="none" opacity=".5"/>`,
+  tgrid:`<path d="M0 3H12M0 9H12M3 0V12M9 0V12M3 3v6M9 3v6"/>`,
+  stairs:`<path d="M1 11h3v-3h3v-3h3V2"/>`,
+  slats:`<rect x="1" y="1" width="2" height="10" fill="currentColor" stroke="none"/><rect x="5" y="1" width="2" height="10" fill="currentColor" stroke="none"/><rect x="9" y="1" width="2" height="10" fill="currentColor" stroke="none"/>`,
+  wave:`<path d="M1 6c1.2-3 2.8-3 4 0s2.8 3 4 0 2.8-3 4 0" transform="translate(-1.5 -1.5) scale(.85)"/>`,
+  wave3d:`<path d="M1 7.5c1.2-2.5 2.8-2.5 4 0s2.8 2.5 4 0M1 3.5c1.2-2.5 2.8-2.5 4 0s2.8 2.5 4 0" opacity=".55"/>`,
+  wavesDense:`<path d="M0 4c1-2 2-2 3 0s2 2 3 0 2-2 3 0M0 8c1-2 2-2 3 0s2 2 3 0 2-2 3 0"/>`,
+  wavyGrid:`<path d="M0 3c1-1.5 2-1.5 3 0s2 1.5 3 0 2-1.5 3 0M0 9c1-1.5 2-1.5 3 0s2 1.5 3 0 2-1.5 3 0"/>`,
+  fluted:`<path d="M2 1v10M5 1v10M8 1v10M11 1v10"/>`,
+  ogee:`<path d="M1 4c1.2-2 2.8-2 4 0s2.8 2 4 0M1 8c1.2 2 2.8 2 4 0s2.8-2 4 0" transform="translate(-1 0)"/>`,
+  petals:`<circle cx="6" cy="3.5" r="2"/><circle cx="6" cy="8.5" r="2"/><circle cx="3.5" cy="6" r="2"/><circle cx="8.5" cy="6" r="2"/>`,
+  spiral:`<path d="M6 6a1 1 0 1 1 1 1 2 2 0 1 1-2 2 3 3 0 1 1 3-3 4 4 0 1 1-4-4"/>`,
+  rays:`<path d="M6 6V1M6 6V11M6 6H1M6 6H11M6 6L2.5 2.5M6 6L9.5 9.5M6 6L9.5 2.5M6 6L2.5 9.5"/>`,
+  sunburst:`<path d="M6 6V0.5M6 6V11.5M6 6H0.5M6 6H11.5M6 6L2.5 2.5M6 6L9.5 9.5M6 6L9.5 2.5M6 6L2.5 9.5" stroke-width="1.5"/><circle cx="6" cy="6" r="1.4" fill="currentColor" stroke="none"/>`,
+  vinyl:`<circle cx="6" cy="6" r="5.2"/><circle cx="6" cy="6" r="4"/><circle cx="6" cy="6" r="2.8"/><circle cx="6" cy="6" r="1.6"/>`,
+  dotsLines:`<path d="M0 6H12"/><circle cx="3" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="6" r="1.3" fill="currentColor" stroke="none"/>`,
+  dottedGrid:`<circle cx="2" cy="2" r="1.2" fill="currentColor" stroke="none"/><circle cx="6" cy="2" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="2" r="1.2" fill="currentColor" stroke="none"/><circle cx="2" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="6" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="2" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="6" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="10" cy="10" r="1.2" fill="currentColor" stroke="none"/>`,
+  confetti:`<circle cx="3" cy="3" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="4" r="1" fill="currentColor" stroke="none"/><circle cx="5" cy="8.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="10" cy="9.5" r="1.1" fill="currentColor" stroke="none"/>`,
+  circuit:`<path d="M1 3h3v3h3V3h3M3 1v3M9 8h2v3H9M1 9h3"/><circle cx="6" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="9" cy="11" r="1" fill="currentColor" stroke="none"/>`,
+  arcs:`<path d="M1 9a4 4 0 0 1 8 0M5 5a4 4 0 0 1 8 0"/>`,
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const DEFAULTS = {
+  pattern:'dots', width:1600, height:1000, scale:1,
+  spacing:36, angle:0, offsetX:0, offsetY:0, mirrorX:false, mirrorY:false,
+  bg:'#0b0d10', fg:'#c8ff3e', bg2:'#1a2230', fg2:'#7ad900',
+  opacity:1, transparent:false, stagger:true, jitter:false,
+  lineCap:'butt', lineJoin:'miter',
+  gradientBg:false, gradientAngle:135,
+  patGradient:false, patGradientType:'linear', patGradientPreset:'center', patGradientX:50, patGradientY:50, patGradientAngle:135, patGradientSize:70, patGradientStart:0, patGradientEnd:100, patGradientMode:'same',
+  dashPattern:'solid', skewX:0, skewY:0, vscale:1, blendMode:'source-over',
+  grain:0, vignette:0,
+  geo:{},
+};
+const state = Object.assign({}, DEFAULTS);
+state.geo = {};
+
+function geoDefaults(patternKey) {
+  const out = {};
+  for (const d of PATTERNS[patternKey].geo) out[d.key] = d.def;
+  return out;
+}
+
+/* ============================================================
+   SVG CONTEXT
+   ============================================================ */
+class SVGCtx {
+  constructor() {
+    this.els = []; this.m = [1,0,0,1,0,0]; this.stack = [];
+    this.d = ''; this.fillStyle = '#000'; this.strokeStyle = '#000';
+    this.lineWidth = 1; this.lineCap = 'butt'; this.lineJoin = 'miter';
+    this.globalAlpha = 1; this._dashArray = []; this._groups = [];
+  }
+  _p(x,y){const m=this.m;return [m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];}
+  _f(v){return Math.round(v*100)/100;}
+  save(){this.stack.push(this.m.slice());}
+  restore(){if(this.stack.length)this.m=this.stack.pop();}
+  translate(x,y){const m=this.m;m[4]+=m[0]*x+m[2]*y;m[5]+=m[1]*x+m[3]*y;}
+  rotate(a){const c=Math.cos(a),s=Math.sin(a),m=this.m;
+    const a0=m[0],b0=m[1],c0=m[2],d0=m[3];
+    m[0]=a0*c+c0*s;m[1]=b0*c+d0*s;m[2]=-a0*s+c0*c;m[3]=-b0*s+d0*c;}
+  scale(sx,sy){this.m[0]*=sx;this.m[1]*=sx;this.m[2]*=sy;this.m[3]*=sy;}
+  transform(a,b,c,d,e,f){const m=this.m;
+    const a0=m[0],b0=m[1],c0=m[2],d0=m[3],e0=m[4],f0=m[5];
+    m[0]=a*a0+b*c0;m[1]=a*b0+b*d0;m[2]=c*a0+d*c0;m[3]=c*b0+d*d0;
+    m[4]=e*a0+f*c0+e0;m[5]=e*b0+f*d0+f0;}
+  setLineDash(arr){this._dashArray = arr || [];}
+  beginPath(){this.d='';}
+  moveTo(x,y){const p=this._p(x,y);this.d+=`M${this._f(p[0])} ${this._f(p[1])}`;}
+  lineTo(x,y){const p=this._p(x,y);this.d+=`L${this._f(p[0])} ${this._f(p[1])}`;}
+  closePath(){this.d+='Z';}
+  rect(x,y,w,h){const pts=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+    for(let i=0;i<4;i++){const p=this._p(pts[i][0],pts[i][1]);
+      this.d+=(i===0?'M':'L')+this._f(p[0])+' '+this._f(p[1]);}this.d+='Z';}
+  arc(x,y,r,startAngle,endAngle,anticlockwise){
+    if(startAngle===undefined)startAngle=0;
+    if(endAngle===undefined)endAngle=TAU;
+    if(anticlockwise===undefined)anticlockwise=false;
+    const m=this.m,scale=Math.hypot(m[0],m[1])||1;
+    const c=this._p(x,y);const cx=this._f(c[0]),cy=this._f(c[1]),rr=this._f(r*scale);
+    if(rr<=0)return;
+    let delta=endAngle-startAngle;
+    if(Math.abs(delta)>=TAU-1e-6){
+      this.d+=`M${this._f(cx-rr)} ${cy}A${rr} ${rr} 0 1 1 ${this._f(cx+rr)} ${cy}A${rr} ${rr} 0 1 1 ${this._f(cx-rr)} ${cy}Z`;
+      return;
+    }
+    if(anticlockwise){if(delta>0)delta-=TAU;}else{if(delta<0)delta+=TAU;}
+    const absSweep=Math.abs(delta);
+    const sx=x+r*Math.cos(startAngle),sy=y+r*Math.sin(startAngle);
+    const ex=x+r*Math.cos(endAngle),ey=y+r*Math.sin(endAngle);
+    const sp=this._p(sx,sy),ep=this._p(ex,ey);
+    const largeArc=absSweep>Math.PI?1:0;
+    const sweepFlag=anticlockwise?0:1;
+    this.d+=`M${this._f(sp[0])} ${this._f(sp[1])}A${rr} ${rr} 0 ${largeArc} ${sweepFlag} ${this._f(ep[0])} ${this._f(ep[1])}`;
+  }
+  fill(){if(!this.d)return;
+    this.els.push(`<path d="${this.d}" fill="${this.fillStyle}" fill-opacity="${this.globalAlpha}"/>`);
+    this.d='';}
+  stroke(){if(!this.d)return;
+    const dash = this._dashArray.length ? ` stroke-dasharray="${this._dashArray.join(' ')}"` : '';
+    this.els.push(`<path d="${this.d}" fill="none" stroke="${this.strokeStyle}" stroke-width="${this._f(this.lineWidth)}" stroke-opacity="${this.globalAlpha}" stroke-linecap="${this.lineCap}" stroke-linejoin="${this.lineJoin}"${dash}/>`);
+    this.d='';}
+  fillRect(x,y,w,h){this.beginPath();this.rect(x,y,w,h);this.fill();}
+  clearRect(){}
+  beginGroup(attrs=''){this._groups.push({start:this.els.length,attrs});}
+  endGroup(){const g=this._groups.pop();if(!g)return;
+    const inner=this.els.splice(g.start);
+    this.els.push(`<g ${g.attrs}>${inner.join('')}</g>`);}
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function addLineFamily(ctx, half, spacing, angleRad) {
+  const dx=Math.cos(angleRad), dy=Math.sin(angleRad);
+  const nx=-dy, ny=dx;
+  const L=half*4;
+  const M=Math.ceil(half/spacing)+2;
+  for(let i=-M;i<=M;i++){
+    const px=i*spacing*nx, py=i*spacing*ny;
+    ctx.moveTo(px-dx*L, py-dy*L);
+    ctx.lineTo(px+dx*L, py+dy*L);
+  }
+}
+function mixColor(hex1,hex2,t){
+  const p=(h)=>{h=h.replace('#','');
+    if(h.length===3)h=h.split('').map(c=>c+c).join('');
+    return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];};
+  const a=p(hex1),b=p(hex2);
+  return `rgb(${Math.round(a[0]+(b[0]-a[0])*t)},${Math.round(a[1]+(b[1]-a[1])*t)},${Math.round(a[2]+(b[2]-a[2])*t)})`;
+}
+
+function hexToRgba(hex, alpha){
+  let h = hex.replace('#','');
+  if(h.length===3) h = h.split('').map(c=>c+c).join('');
+  const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function hash(a,b){
+  let h=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;
+  h=Math.imul(h^(h>>>13),1274126177);
+  return ((h^(h>>>16))>>>0)/4294967296;
+}
+function traceWavePhase(ctx,x0,x1,y,wavelength,amp,step,phase,vertical){
+  const k=TAU/wavelength;
+  let first=true;
+  for(let t=x0;t<=x1+step;t+=step){
+    const wave=Math.sin((t-x0)*k+phase)*amp;
+    const px=vertical?y+wave:t;
+    const py=vertical?t:y+wave;
+    if(first){ctx.moveTo(px,py);first=false;}else ctx.lineTo(px,py);
+  }
+}
+function jitterFor(i,j,amount){
+  if(!amount) return [0,0];
+  return [(hash(i+13,j+7)-0.5)*amount,(hash(i+31,j+11)-0.5)*amount];
+}
+function computeDash(sp, type) {
+  if (type === 'dashed') return [sp * 0.5, sp * 0.3];
+  if (type === 'dotted') return [sp * 0.15, sp * 0.4];
+  return [];
+}
+
+let grainCanvas = null;
+function getGrainCanvas(size = 256) {
+  if (grainCanvas && grainCanvas.width === size) return grainCanvas;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.random() * 255 | 0;
+    img.data[i] = img.data[i+1] = img.data[i+2] = v;
+    img.data[i+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  grainCanvas = c;
+  return c;
+}
+
+/* ============================================================
+   CORE RENDERER
+   ============================================================ */
+function renderPattern(ctx, W, H, p) {
+  const G_ = p.geo || {};
+  const isSVG = !!ctx.els;
+  const pat = p.pattern;
+  const hasBlend = p.blendMode && p.blendMode !== 'source-over';
+
+  /* --- background --- */
+  if (p.transparent) {
+    if (ctx.clearRect) ctx.clearRect(0,0,W,H);
+  } else if (p.gradientBg && !isSVG && ctx.createLinearGradient) {
+    const rad = (p.gradientAngle*Math.PI)/180;
+    const cx = W/2 + Math.cos(rad)*W, cy = H/2 + Math.sin(rad)*H;
+    const cx2 = W/2 - Math.cos(rad)*W, cy2 = H/2 - Math.sin(rad)*H;
+    const g = ctx.createLinearGradient(cx2,cy2,cx,cy);
+    g.addColorStop(0,p.bg); g.addColorStop(1,p.bg2);
+    ctx.save(); ctx.globalAlpha=1; ctx.fillStyle=g;
+    ctx.fillRect(0,0,W,H); ctx.restore();
+  } else if (p.gradientBg && isSVG) {
+    const id = 'latticeGrad_' + Math.random().toString(36).slice(2,8);
+    const ang = p.gradientAngle;
+    const x2 = Math.cos(ang*Math.PI/180), y2 = Math.sin(ang*Math.PI/180);
+    ctx.els.push(
+      `<defs><linearGradient id="${id}" x1="${0.5-x2/2}" y1="${0.5-y2/2}" x2="${0.5+x2/2}" y2="${0.5+y2/2}">` +
+      `<stop offset="0" stop-color="${p.bg}"/><stop offset="1" stop-color="${p.bg2}"/>` +
+      `</linearGradient></defs>` +
+      `<rect x="0" y="0" width="${W}" height="${H}" fill="url(#${id})"/>`
+    );
+  } else {
+    ctx.save(); ctx.globalAlpha=1; ctx.fillStyle=p.bg;
+    ctx.fillRect(0,0,W,H); ctx.restore();
+  }
+
+  const sp = p.spacing;
+  if (!(sp > 0.4) || W < 1 || H < 1) return;
+
+  if (hasBlend && isSVG) ctx.beginGroup(`style="mix-blend-mode:${p.blendMode}"`);
+
+  ctx.save();
+  if (hasBlend && !isSVG) ctx.globalCompositeOperation = p.blendMode;
+
+  ctx.translate(W/2 + p.offsetX, H/2 + p.offsetY);
+  if (p.mirrorX || p.mirrorY) ctx.scale(p.mirrorX ? -1 : 1, p.mirrorY ? -1 : 1);
+  if (p.angle) ctx.rotate(p.angle*Math.PI/180);
+  if (p.skewX) ctx.transform(1, 0, Math.tan(p.skewX*Math.PI/180), 1, 0, 0);
+  if (p.skewY) ctx.transform(1, Math.tan(p.skewY*Math.PI/180), 0, 1, 0, 0);
+  if (p.vscale && p.vscale !== 1) ctx.scale(1, p.vscale);
+
+  const half = Math.hypot(W,H)/2 + sp*2;
+  ctx.globalAlpha = p.opacity;
+  let patFill = p.fg, patStroke = p.fg;
+  if(p.patGradient){
+    const rad = (p.patGradientAngle*Math.PI)/180;
+    const gx = Math.cos(rad), gy = Math.sin(rad);
+    const px = ((p.patGradientX ?? 50)/100 - 0.5) * W;
+    const py = ((p.patGradientY ?? 50)/100 - 0.5) * H;
+    const size = Math.max(0.1, (p.patGradientSize ?? 70)/100);
+    const startA = (p.patGradientStart ?? 0)/100;
+    const endA = (p.patGradientEnd ?? 100)/100;
+    const endHex = p.patGradientMode === 'same' ? p.fg : p.fg2;
+    const radial = p.patGradientType === 'radial';
+    const radius = Math.hypot(W,H) * size * 0.5;
+    if(isSVG){
+      const gid = 'patGrad_' + Math.random().toString(36).slice(2,8);
+      const cx = W/2 + px, cy = H/2 + py;
+      let def;
+      if(radial){
+        def = `<radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${radius}">`;
+      } else {
+        const extent = Math.hypot(W,H) * size * 0.5;
+        def = `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${cx-gx*extent}" y1="${cy-gy*extent}" x2="${cx+gx*extent}" y2="${cy+gy*extent}">`;
+      }
+      ctx.els.push(`<defs>${def}` +
+        `<stop offset="0" stop-color="${p.fg}" stop-opacity="${startA}"/>` +
+        `<stop offset="1" stop-color="${endHex}" stop-opacity="${endA}"/>` +
+        `${radial ? '</radialGradient>' : '</linearGradient>'}</defs>`);
+      patFill = `url(#${gid})`; patStroke = `url(#${gid})`;
+    } else if(radial && ctx.createRadialGradient){
+      const g = ctx.createRadialGradient(px, py, 0, px, py, radius);
+      g.addColorStop(0, hexToRgba(p.fg, startA));
+      g.addColorStop(1, hexToRgba(endHex, endA));
+      patFill = g; patStroke = g;
+    } else if(ctx.createLinearGradient){
+      const extent = Math.hypot(W,H) * size * 0.5;
+      const g = ctx.createLinearGradient(px-gx*extent, py-gy*extent, px+gx*extent, py+gy*extent);
+      g.addColorStop(0, hexToRgba(p.fg, startA));
+      g.addColorStop(1, hexToRgba(endHex, endA));
+      patFill = g; patStroke = g;
+    }
+  }
+  ctx.fillStyle = patFill;
+  ctx.strokeStyle = patStroke;
+  ctx.lineWidth = Math.max(G_.weight || 2, 0.1);
+  ctx.lineCap = p.lineCap || 'butt';
+  ctx.lineJoin = p.lineJoin || 'miter';
+  if (ctx.setLineDash) ctx.setLineDash(computeDash(sp, p.dashPattern));
+
+  const N = Math.ceil(half/sp) + 2;
+  const jit = p.jitter ? sp*0.35 : 0;
+  const weight = G_.weight || 2;
+
+  switch (pat) {
+
+    case 'dots': {
+      const r = Math.max(weight, 0.25);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        const off = (p.stagger && (i&1)) ? sp*0.5 : 0;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp + off;
+          const [jx,jy] = jitterFor(i,j,jit);
+          ctx.moveTo(x+jx+r, y+jy);
+          ctx.arc(x+jx, y+jy, r, 0, TAU);
+        }
+      }
+      ctx.fill(); break;
+    }
+
+    case 'grid': {
+      const ratio = G_.gridRatio ?? 1;
+      ctx.beginPath();
+      addLineFamily(ctx, half, sp, 0);
+      addLineFamily(ctx, half, sp*ratio, Math.PI/2);
+      ctx.stroke(); break;
+    }
+
+    case 'lines': {
+      const slope = G_.lineSlope ?? 0;
+      ctx.beginPath();
+      addLineFamily(ctx, half, sp, Math.atan(slope));
+      ctx.stroke(); break;
+    }
+
+    case 'halftone': {
+      const maxR = Math.max(1, weight);
+      const angle = (G_.htAngle ?? 135) * Math.PI / 180;
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      const span = Math.hypot(W, H) || 1;
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        for (let j=-N;j<=N;j++){
+          const x = j*sp, y = i*sp;
+          const proj = x*dx + y*dy;
+          const t = Math.max(0, Math.min(1, proj/span + 0.5));
+          const r = maxR * (0.05 + 0.95 * t);
+          if (r < 0.3) continue;
+          ctx.moveTo(x + r, y);
+          ctx.arc(x, y, r, 0, TAU);
+        }
+      }
+      ctx.fill(); break;
+    }
+
+    case 'blueprint': {
+      const major = Math.round(G_.bpMajor ?? 5);
+      const pa = ctx.globalAlpha;
+      ctx.globalAlpha = pa * 0.3;
+      ctx.beginPath();
+      addLineFamily(ctx, half, sp, 0);
+      addLineFamily(ctx, half, sp, Math.PI/2);
+      ctx.stroke();
+      ctx.globalAlpha = pa;
+      ctx.beginPath();
+      addLineFamily(ctx, half, sp*major, 0);
+      addLineFamily(ctx, half, sp*major, Math.PI/2);
+      ctx.stroke(); break;
+    }
+
+    case 'crosshatch': {
+      const a = ((G_.crossAngle ?? 45) * Math.PI) / 180;
+      ctx.beginPath();
+      addLineFamily(ctx, half, sp, a);
+      addLineFamily(ctx, half, sp, -a);
+      ctx.stroke(); break;
+    }
+
+    case 'diagonal': {
+      const a = ((G_.diagAngle ?? 45) * Math.PI) / 180;
+      ctx.beginPath();
+      addLineFamily(ctx, half, sp, a);
+      ctx.stroke(); break;
+    }
+
+    case 'dashes': {
+      const len = sp * (G_.dashLen ?? 0.55);
+      const gap = sp * (G_.dashGap ?? 0.45);
+      const period = len + gap;
+      const cols = Math.ceil(half/period) + 2;
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        const off = (i&1) ? period/2 : 0;
+        for (let j=-cols;j<=cols;j++){
+          const x = j*period + off;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x+len, y);
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'zigzag': {
+      const amp = sp * (G_.zzAmp ?? 0.3);
+      const step = sp * (G_.zzStep ?? 0.5);
+      const x0 = -half-sp, x1 = half+sp;
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y0 = i*sp;
+        let up=1, first=true;
+        for (let x=x0;x<=x1;x+=step){
+          const y = y0 + up*amp;
+          if (first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);
+          up = -up;
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'chevron': {
+      const amp = sp * (G_.chAmp ?? 0.3);
+      ctx.lineWidth = Math.max(weight, 0.5);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y0 = i*sp;
+        let up=1, first=true;
+        for (let x=-half-sp;x<=half+sp;x+=sp/2){
+          const y = y0 + up*amp;
+          if (first){ctx.moveTo(x,y);first=false;}else ctx.lineTo(x,y);
+          up = -up;
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'herringbone': {
+      const L = sp * (G_.herLen ?? 2);
+      const Wd = sp * (G_.herWid ?? 0.6);
+      const P = L + Wd;
+      const rows = Math.ceil(half / P) + 2;
+      const cols = Math.ceil(half / P) + 2;
+      ctx.beginPath();
+      for (let i = -rows; i <= rows; i++) {
+        const cy = i * P;
+        for (let j = -cols; j <= cols; j++) {
+          const cx = j * P;
+          ctx.rect(cx, cy, L, Wd);
+          ctx.rect(cx + L, cy + Wd, Wd, L);
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'truchet': {
+      const ratio = G_.truchetRatio ?? 0.5;
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        for (let j=-N;j<=N;j++){
+          const x = j*sp, y = i*sp;
+          const flip = hash(i,j) > 0.5;
+          const r = sp * ratio;
+          if (!flip) {
+            ctx.moveTo(x, y);
+            ctx.arc(x, y, r, 0, Math.PI/2);
+            ctx.moveTo(x+sp, y+sp);
+            ctx.arc(x+sp, y+sp, r, Math.PI, Math.PI*1.5);
+          } else {
+            ctx.moveTo(x+sp, y);
+            ctx.arc(x+sp, y, r, Math.PI/2, Math.PI);
+            ctx.moveTo(x, y+sp);
+            ctx.arc(x, y+sp, r, Math.PI*1.5, TAU);
+          }
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'circles': {
+      const r = sp * (G_.circleRatio ?? 0.48);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        const off = (p.stagger && (i&1)) ? sp*0.5 : 0;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp + off;
+          const [jx,jy] = jitterFor(i,j,jit);
+          ctx.moveTo(x+jx+r, y+jy);
+          ctx.arc(x+jx, y+jy, r, 0, TAU);
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'rings': {
+      const rings = Math.round(G_.ringCount ?? 3);
+      const maxR = sp * (G_.ringRatio ?? 0.48);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        const off = (p.stagger && (i&1)) ? sp*0.5 : 0;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp + off;
+          for (let k=1;k<=rings;k++){
+            const r = (maxR*k)/rings;
+            ctx.moveTo(x+r, y);
+            ctx.arc(x, y, r, 0, TAU);
+          }
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'concentric': {
+      const count = Math.round(G_.conCount ?? 6);
+      const maxR = sp * (G_.conRatio ?? 0.48);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp;
+          for (let k=1;k<=count;k++){
+            const r = (maxR*k)/count;
+            ctx.moveTo(x+r, y);
+            ctx.arc(x, y, r, 0, TAU);
+          }
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'diamonds': {
+      const d = sp * (G_.diamRatio ?? 0.5);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        const off = (p.stagger && (i&1)) ? sp*0.5 : 0;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp + off;
+          const [jx,jy] = jitterFor(i,j,jit);
+          ctx.moveTo(x+jx-d, y+jy);
+          ctx.lineTo(x+jx, y+jy-d);
+          ctx.lineTo(x+jx+d, y+jy);
+          ctx.lineTo(x+jx, y+jy+d);
+          ctx.closePath();
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'squares': {
+      const sz = sp * (G_.sqRatio ?? 0.5);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        const off = (p.stagger && (i&1)) ? sp*0.5 : 0;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp + off;
+          const [jx,jy] = jitterFor(i,j,jit);
+          ctx.rect(x+jx-sz/2, y+jy-sz/2, sz, sz);
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'triangles': {
+      const a = ((G_.triAngle ?? 60) * Math.PI) / 180;
+      ctx.beginPath();
+      addLineFamily(ctx, half, sp, 0);
+      addLineFamily(ctx, half, sp, a);
+      addLineFamily(ctx, half, sp, -a);
+      ctx.stroke(); break;
+    }
+
+    case 'quatrefoil': {
+      const s = sp * (G_.qtR ?? 0.7);
+      const r = s / 2;
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        for (let j=-N;j<=N;j++){
+          const x = j*sp, y = i*sp;
+          const x0 = x - r, x1 = x + r, y0 = y - r, y1 = y + r;
+          ctx.moveTo(x0, y0);
+          ctx.arc(x, y0, r, Math.PI, TAU);
+          ctx.arc(x1, y, r, -Math.PI/2, Math.PI/2);
+          ctx.arc(x, y1, r, 0, Math.PI);
+          ctx.arc(x0, y, r, Math.PI/2, Math.PI*1.5);
+          ctx.closePath();
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'star8': {
+      const outer = sp * (G_.s8Outer ?? 0.45);
+      const inner = sp * (G_.s8Inner ?? 0.15);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        for (let j=-N;j<=N;j++){
+          const x = j*sp, y = i*sp;
+          for (let k=0;k<16;k++){
+            const a = (k/16)*TAU - Math.PI/2;
+            const rad = (k&1) ? inner : outer;
+            const px = x + Math.cos(a)*rad;
+            const py = y + Math.sin(a)*rad;
+            if (k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+          }
+          ctx.closePath();
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'stars': {
+      const R = Math.max(0.5, weight);
+      const r = R * (G_.starInner ?? 0.3);
+      const points = Math.round(G_.starPoints ?? 8);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        const off = (p.stagger && (i&1)) ? sp*0.5 : 0;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp + off;
+          const [jx,jy] = jitterFor(i,j,jit);
+          for (let k=0;k<points;k++){
+            const a = (k/points)*TAU - Math.PI/2;
+            const rad = (k&1) ? r : R;
+            const px = x+jx + Math.cos(a)*rad;
+            const py = y+jy + Math.sin(a)*rad;
+            if (k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+          }
+          ctx.closePath();
+        }
+      }
+      ctx.fill(); break;
+    }
+
+    case 'plus': {
+      const arm = sp * (G_.plusArm ?? 0.3);
+      const t = Math.max(0.5, Math.min(weight, sp*0.35));
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp;
+          const [jx,jy] = jitterFor(i,j,jit);
+          ctx.rect(x+jx-t/2, y+jy-arm, t, arm*2);
+          ctx.rect(x+jx-arm, y+jy-t/2, arm*2, t);
+        }
+      }
+      ctx.fill(); break;
+    }
+
+    case 'crosses': {
+      const arm = sp * (G_.crossArm ?? 0.35);
+      const t = Math.max(0.5, weight);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp;
+          ctx.rect(x-t/2, y-arm, t, arm*2);
+          ctx.rect(x-arm, y-t/2, arm*2, t);
+        }
+      }
+      ctx.fill(); break;
+    }
+
+    case 'arch': {
+      const w = sp;
+      const arcH = sp * (G_.archHeight ?? 0.9);
+      const h = sp + arcH;
+      const rows = Math.ceil(half/h) + 2;
+      const cols = Math.ceil(half/w) + 2;
+      ctx.beginPath();
+      for (let i=-rows;i<=rows;i++){
+        for (let j=-cols;j<=cols;j++){
+          const x = j*w, y = i*h;
+          ctx.moveTo(x, y + h);
+          ctx.lineTo(x, y + arcH);
+          ctx.arc(x + w/2, y + arcH, w/2, Math.PI, TAU);
+          ctx.lineTo(x + w, y + h);
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'checker': {
+      const ratio = G_.checkerRatio ?? 1;
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        for (let j=-N;j<=N;j++){
+          if (((i+j)&1)===0) ctx.rect(j*sp*ratio, i*sp, sp*ratio, sp);
+        }
+      }
+      ctx.fill(); break;
+    }
+
+    case 'brick': {
+      const bw = sp * (G_.brickW ?? 2);
+      const bh = sp * (G_.brickH ?? 1);
+      const rows = Math.ceil(half/bh) + 2;
+      const cols = Math.ceil(half/bw) + 2;
+      ctx.beginPath();
+      for (let i=-rows;i<=rows;i++){
+        const y = i*bh;
+        ctx.moveTo(-half-sp*2, y);
+        ctx.lineTo(half+sp*2, y);
+        const off = (i&1) ? bw/2 : 0;
+        for (let j=-cols;j<=cols;j++){
+          const x = j*bw + off;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y+bh);
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'honeycomb': {
+      const ratio = G_.hexRatio ?? 1;
+      const R = (sp * ratio) / Math.sqrt(3);
+      const rowH = R * 1.5;
+      const rows = Math.ceil(half/rowH) + 2;
+      const cols = Math.ceil(half/sp) + 2;
+      ctx.beginPath();
+      for (let i=-rows;i<=rows;i++){
+        const cy = i*rowH;
+        const off = (i&1) ? sp*0.5 : 0;
+        for (let j=-cols;j<=cols;j++){
+          const cx = j*sp + off;
+          for (let k=0;k<6;k++){
+            const a = k*Math.PI/3 - Math.PI/2;
+            const px = cx + R*Math.cos(a);
+            const py = cy + R*Math.sin(a);
+            if (k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+          }
+          ctx.closePath();
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'scales': {
+      const r = sp * (G_.scaleRatio ?? 0.5);
+      const rowH = sp * (G_.scaleRows ?? 0.5);
+      const rows = Math.ceil(half/rowH) + 2;
+      const cols = Math.ceil(half/sp) + 2;
+      ctx.beginPath();
+      for (let i=-rows;i<=rows;i++){
+        const cy = i*rowH;
+        const off = (i&1) ? sp*0.5 : 0;
+        for (let j=-cols;j<=cols;j++){
+          const cx = j*sp + off;
+          ctx.moveTo(cx-r, cy);
+          ctx.arc(cx, cy, r, Math.PI, TAU);
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'plaid': {
+      const bw = sp * (G_.plBand ?? 0.4);
+      const gap = sp * (G_.plGap ?? 0.3);
+      const period = bw + gap;
+      const rows = Math.ceil(half/period) + 2;
+      const cols = Math.ceil(half/period) + 2;
+      const pa = ctx.globalAlpha;
+      // Horizontal bands
+      ctx.beginPath();
+      for (let i=-rows;i<=rows;i++){
+        ctx.rect(-half-sp*2, i*period, half*2+sp*4, bw);
+      }
+      ctx.fill();
+      // Vertical bands at lower alpha
+      ctx.globalAlpha = pa * 0.7;
+      ctx.beginPath();
+      for (let j=-cols;j<=cols;j++){
+        ctx.rect(j*period, -half-sp*2, bw, half*2+sp*4);
+      }
+      ctx.fill();
+      ctx.globalAlpha = pa;
+      break;
+    }
+
+    case 'tgrid': {
+      const cw = sp * (G_.tgridW ?? 1);
+      const ch = sp * (G_.tgridH ?? 1);
+      const rows = Math.ceil(half/ch) + 2;
+      const cols = Math.ceil(half/cw) + 2;
+      ctx.beginPath();
+      // 1. Horizontal lines - continuous
+      for (let i=-rows;i<=rows;i++){
+        ctx.moveTo(-half-sp*2, i*ch);
+        ctx.lineTo(half+sp*2, i*ch);
+      }
+      // 2. Vertical T-stems - one cell tall, offset by half a cell on odd rows
+      // This makes a T at every horizontal line, not a full grid + diagonals
+      for (let i=-rows;i<=rows;i++){
+        const y0 = i*ch;
+        const y1 = y0 + ch;
+        const isOddRow = ((i % 2) + 2) % 2 === 1;
+        const off = isOddRow ? cw * 0.5 : 0;
+        for (let j=-cols;j<=cols;j++){
+          const x = j*cw + off;
+          ctx.moveTo(x, y0);
+          ctx.lineTo(x, y1);
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'stairs': {
+      const step = sp * (G_.stStep ?? 0.5);
+      const cols = Math.ceil(half/step) + 2;
+      const rows = Math.ceil(half/step) + 2;
+      ctx.beginPath();
+      for (let i=-rows;i<=rows;i++){
+        for (let j=-cols;j<=cols;j++){
+          const x = j*step, y = i*step;
+          ctx.moveTo(x, y);
+          ctx.lineTo(x+step*0.5, y);
+          ctx.lineTo(x+step*0.5, y+step*0.5);
+          ctx.lineTo(x+step, y+step*0.5);
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'slats': {
+      const ratio = G_.slatRatio ?? 0.7;
+      const barW = sp * ratio;
+      const cols = Math.ceil(half/sp) + 2;
+      ctx.beginPath();
+      for (let j=-cols;j<=cols;j++){
+        ctx.rect(j*sp, -half, barW, half*2);
+      }
+      ctx.fill(); break;
+    }
+
+    case 'wave': {
+      const amp = sp * (G_.waveAmp ?? 0.35);
+      const wavelength = sp * (G_.waveFreq ?? 2.5);
+      const step = Math.max(2, Math.min(6, sp/6));
+      const x0 = -half-sp, x1 = half+sp;
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        traceWavePhase(ctx, x0, x1, i*sp, wavelength, amp, step, 0, false);
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'wave3d': {
+      const amp = Math.max(2, weight);
+      const wavelength = sp * (G_.waveFreq ?? 2.2);
+      const step = Math.max(2, Math.min(6, sp/6));
+      const x0 = -half-sp, x1 = half+sp;
+      const layers = Math.round(G_.waveLayers ?? 7);
+      const depth = G_.waveDepth ?? 0.22;
+      const rowGap = sp * 1.15;
+      const groups = Math.ceil(half/(rowGap*1.5)) + 2;
+      const bgCol = p.gradientBg ? p.bg2 : p.bg;
+      const baseAlpha = ctx.globalAlpha;
+      for (let g=-groups;g<=groups;g++){
+        const baseY = g*rowGap*1.5;
+        for (let layer=0;layer<layers;layer++){
+          const t = layer/(layers-1);
+          const shade = t*t;
+          ctx.globalAlpha = baseAlpha * (0.12 + 0.88*shade);
+          ctx.strokeStyle = mixColor(bgCol, p.fg2 || p.fg, 0.35 + 0.65*shade);
+          ctx.lineWidth = Math.max(0.6, (0.6 + 1.8*shade) * (sp/40));
+          const yOffset = baseY - layer*(sp*depth);
+          const localAmp = amp * (0.35 + 0.65*shade);
+          const phase = layer*0.35;
+          ctx.beginPath();
+          traceWavePhase(ctx, x0, x1, yOffset, wavelength, localAmp, step, phase, false);
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = baseAlpha;
+      ctx.strokeStyle = p.fg;
+      break;
+    }
+
+    case 'wavesDense': {
+      const amp = sp * (G_.dwAmp ?? 0.18);
+      const wavelength = sp * (G_.dwFreq ?? 1.2);
+      const step = Math.max(1, Math.min(4, sp/8));
+      const x0 = -half-sp, x1 = half+sp;
+      const rows = Math.ceil(half/(sp*0.4)) + 2;
+      ctx.beginPath();
+      for (let i=-rows;i<=rows;i++){
+        traceWavePhase(ctx, x0, x1, i*sp*0.4, wavelength, amp, step, 0, false);
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'wavyGrid': {
+      const amp = sp * (G_.wgAmp ?? 0.15);
+      const step = Math.max(2, Math.min(6, sp/8));
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++) {
+        traceWavePhase(ctx, -half-sp, half+sp, i*sp, sp*2, amp, step, 0, false);
+      }
+      for (let j=-N;j<=N;j++) {
+        traceWavePhase(ctx, -half-sp, half+sp, j*sp, sp*2, amp, step, 0, true);
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'fluted': {
+      const amp = sp * (G_.flAmp ?? 0.2);
+      const step = Math.max(1, sp/20);
+      const cols = Math.ceil(half/sp) + 2;
+      ctx.beginPath();
+      for (let j=-cols;j<=cols;j++){
+        const x0 = j*sp;
+        traceWavePhase(ctx, -half, half, x0, sp*2, amp, step, 0, true);
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'ogee': {
+      const amp = sp * (G_.ogAmp ?? 0.5);
+      const step = Math.max(2, Math.min(6, sp/8));
+      const rows = Math.ceil(half/sp) + 2;
+      ctx.beginPath();
+      for (let i=-rows;i<=rows;i++){
+        const phase = (i&1) ? Math.PI : 0;
+        traceWavePhase(ctx, -half-sp, half+sp, i*sp, sp, amp, step, phase, false);
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'petals': {
+      const count = Math.round(G_.petCount ?? 6);
+      const r = sp * (G_.petR ?? 0.35);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        for (let j=-N;j<=N;j++){
+          const x = j*sp, y = i*sp;
+          for (let k=0;k<count;k++){
+            const a = (k/count) * TAU;
+            const px = x + Math.cos(a) * r * 0.5;
+            const py = y + Math.sin(a) * r * 0.5;
+            const pr = r * 0.5;
+            ctx.moveTo(px + pr, py);
+            ctx.arc(px, py, pr, 0, TAU);
+          }
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'spiral': {
+      const turns = Math.round(G_.spiralTurns ?? 3);
+      const maxR = sp * (G_.spiralRatio ?? 0.48);
+      const segs = 40;
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        const off = (p.stagger && (i&1)) ? sp*0.5 : 0;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp + off;
+          let first = true;
+          for (let s=0;s<=segs*turns;s++){
+            const t = s/segs;
+            const a = t*TAU;
+            const rr = (t/turns)*maxR;
+            const px = x + Math.cos(a)*rr;
+            const py = y + Math.sin(a)*rr;
+            if (first){ctx.moveTo(px,py);first=false;}else ctx.lineTo(px,py);
+          }
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'rays': {
+      const count = Math.round(G_.rayCount ?? 32);
+      const inner = sp * (G_.rayStart ?? 0) * 0.5;
+      const L = half * 1.5;
+      ctx.beginPath();
+      for (let k=0;k<count;k++){
+        const a = (k/count)*TAU;
+        ctx.moveTo(Math.cos(a)*inner, Math.sin(a)*inner);
+        ctx.lineTo(Math.cos(a)*L, Math.sin(a)*L);
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'sunburst': {
+      const count = Math.round(G_.sunCount ?? 48);
+      const inner = sp * (G_.sunInner ?? 0.15) * 0.5;
+      const outerShort = half * 0.55;
+      const outerLong = half * 1.15;
+      ctx.beginPath();
+      for (let k=0;k<count;k++){
+        const a = (k/count)*TAU;
+        const out = (k&1) ? outerShort : outerLong;
+        ctx.moveTo(Math.cos(a)*inner, Math.sin(a)*inner);
+        ctx.lineTo(Math.cos(a)*out, Math.sin(a)*out);
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'vinyl': {
+      const count = Math.round(G_.vinylCount ?? 10);
+      const maxR = sp * (G_.vinylRatio ?? 0.48);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp;
+          for (let k=1;k<=count;k++){
+            const r = (maxR*k)/count;
+            ctx.moveTo(x+r, y);
+            ctx.arc(x, y, r, 0, TAU);
+          }
+        }
+      }
+      ctx.stroke(); break;
+    }
+
+    case 'dotsLines': {
+      const dotR = sp * (G_.dlDotR ?? 0.12);
+      ctx.beginPath();
+      addLineFamily(ctx, half, sp, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp;
+          ctx.moveTo(x+dotR, y);
+          ctx.arc(x, y, dotR, 0, TAU);
+        }
+      }
+      ctx.fill(); break;
+    }
+
+    case 'dottedGrid': {
+      const r = Math.max(weight, 0.25);
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        for (let j=-N;j<=N;j++){
+          const x = j*sp, y = i*sp;
+          ctx.moveTo(x + r, y);
+          ctx.arc(x, y, r, 0, TAU);
+        }
+      }
+      ctx.fill(); break;
+    }
+
+    case 'confetti': {
+      const maxR = Math.max(0.5, weight);
+      const density = G_.confDensity ?? 0.7;
+      const spread = G_.confSpread ?? 0.6;
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        for (let j=-N;j<=N;j++){
+          if (hash(i,j) > density) continue;
+          const px = (j+0.5)*sp + (hash(i+100,j)-0.5)*sp*spread;
+          const py = (i+0.5)*sp + (hash(i,j+100)-0.5)*sp*spread;
+          const rr = maxR * (0.35 + hash(i+200,j+200)*0.9);
+          ctx.moveTo(px+rr, py);
+          ctx.arc(px, py, rr, 0, TAU);
+        }
+      }
+      ctx.fill(); break;
+    }
+
+    case 'circuit': {
+      const density = G_.circDensity ?? 0.5;
+      const padR = sp * (G_.circPad ?? 0.1);
+      const segs = [];
+      const pads = [];
+      for (let i=-N;i<=N;i++){
+        for (let j=-N;j<=N;j++){
+          const r = hash(i,j);
+          if (r > density) continue;
+          const x = j*sp, y = i*sp;
+          pads.push([x,y]);
+          const dirs = [[1,0],[0,1],[-1,0],[0,-1]];
+          const count = 1 + Math.floor(hash(i+13,j+7)*3);
+          for (let k=0;k<count;k++){
+            const dir = dirs[Math.floor(hash(i+k*7,j+k*11)*4)];
+            const len = sp * (0.3 + hash(i+k*3,j+k*5)*0.7);
+            segs.push([x,y,x+dir[0]*len,y+dir[1]*len]);
+          }
+        }
+      }
+      ctx.beginPath();
+      for (const s of segs){ ctx.moveTo(s[0],s[1]); ctx.lineTo(s[2],s[3]); }
+      ctx.stroke();
+      ctx.beginPath();
+      for (const p_ of pads){
+        ctx.moveTo(p_[0]+padR, p_[1]);
+        ctx.arc(p_[0], p_[1], padR, 0, TAU);
+      }
+      ctx.fill(); break;
+    }
+
+    case 'arcs': {
+      const r = sp * (G_.arcRatio ?? 0.5);
+      const span = ((G_.arcSpan ?? 180) * Math.PI) / 180;
+      ctx.beginPath();
+      for (let i=-N;i<=N;i++){
+        const y = i*sp;
+        const isOddRow = ((i % 2) + 2) % 2 === 1;
+        const off = (p.stagger && isOddRow) ? sp*0.5 : 0;
+        for (let j=-N;j<=N;j++){
+          const x = j*sp + off;
+          // Alternate up / down so arcs interlock like scallops
+          const center = (p.stagger && isOddRow) ? -Math.PI/2 : Math.PI/2;
+          const start = center - span/2;
+          const end = center + span/2;
+          ctx.moveTo(x + r*Math.cos(start), y + r*Math.sin(start));
+          ctx.arc(x, y, r, start, end);
+        }
+      }
+      ctx.stroke(); break;
+    }
+  }
+
+  if (ctx.setLineDash) ctx.setLineDash([]);
+  ctx.restore();
+  if (hasBlend && isSVG) ctx.endGroup();
+
+  /* --- grain --- */
+  if (p.grain > 0) {
+    if (isSVG) {
+      const id = 'grainF_' + Math.random().toString(36).slice(2,8);
+      ctx.els.push(
+        `<filter id="${id}" x="0" y="0" width="100%" height="100%">` +
+        `<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>` +
+        `<feColorMatrix type="matrix" values="0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0.6 0"/>` +
+        `</filter>` +
+        `<rect width="100%" height="100%" filter="url(#${id})" opacity="${(p.grain * 0.4).toFixed(3)}"/>`
+      );
+    } else {
+      ctx.save();
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.globalAlpha = p.grain * 0.5;
+      const gp = ctx.createPattern(getGrainCanvas(), 'repeat');
+      if (gp) { ctx.fillStyle = gp; ctx.fillRect(0, 0, W, H); }
+      ctx.restore();
+    }
+  }
+
+  /* --- vignette --- */
+  if (p.vignette > 0) {
+    if (isSVG) {
+      const id = 'vig_' + Math.random().toString(36).slice(2,8);
+      ctx.els.push(
+        `<defs><radialGradient id="${id}" cx="50%" cy="50%" r="80%">` +
+        `<stop offset="20%" stop-color="rgba(0,0,0,0)"/>` +
+        `<stop offset="100%" stop-color="rgba(0,0,0,${(p.vignette * 0.7).toFixed(3)})"/>` +
+        `</radialGradient></defs>` +
+        `<rect width="100%" height="100%" fill="url(#${id})"/>`
+      );
+    } else {
+      ctx.save();
+      ctx.setTransform(1,0,0,1,0,0);
+      const maxDim = Math.max(W, H);
+      const grad = ctx.createRadialGradient(W/2, H/2, maxDim*0.2, W/2, H/2, maxDim*0.8);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, `rgba(0,0,0,${p.vignette * 0.7})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+  }
+}
+
+/* ============================================================
+   PREVIEW
+   ============================================================ */
+const previewCanvas = $('#preview');
+const canvasArea = $('#canvasArea');
+let rafId = null;
+
+function scheduleRender() {
+  if (rafId) return;
+  rafId = requestAnimationFrame(() => { rafId = null; drawPreview(); });
+}
+
+function drawPreview() {
+  const availW = canvasArea.clientWidth;
+  const availH = canvasArea.clientHeight;
+  if (availW < 8 || availH < 8) return;
+
+  const fit = Math.min(availW/state.width, availH/state.height);
+  const cssW = Math.max(1, Math.floor(state.width*fit));
+  const cssH = Math.max(1, Math.floor(state.height*fit));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const bw = Math.max(1, Math.round(cssW*dpr));
+  const bh = Math.max(1, Math.round(cssH*dpr));
+
+  if (previewCanvas.width !== bw) previewCanvas.width = bw;
+  if (previewCanvas.height !== bh) previewCanvas.height = bh;
+  previewCanvas.style.width = cssW+'px';
+  previewCanvas.style.height = cssH+'px';
+
+  renderPattern(previewCanvas.getContext('2d'), bw, bh, buildParams(bw/state.width));
+}
+
+/* ============================================================
+   UI BUILD
+   ============================================================ */
+const patternBtns = [];
+const patternsWrap = $('#patterns');
+Object.keys(PATTERNS).forEach((key) => {
+  const cfg = PATTERNS[key];
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'pat-btn';
+  b.dataset.pattern = key;
+  b.dataset.name = cfg.name.toLowerCase();
+  b.setAttribute('aria-pressed', 'false');
+  b.innerHTML =
+    `<svg viewBox="0 0 12 12" width="14" height="14" fill="none" stroke="currentColor" ` +
+    `stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+    (ICONS[key] || '') + `</svg><span>${cfg.name}</span>`;
+  b.addEventListener('click', () => {
+    state.pattern = key;
+    state.geo = geoDefaults(key);
+    state.geo._pattern = key;
+    syncUI();
+    scheduleRender();
+  });
+  patternsWrap.appendChild(b);
+  patternBtns.push(b);
+});
+
+$('#patSearch').addEventListener('input', () => {
+  const q = $('#patSearch').value.toLowerCase().trim();
+  for (const b of patternBtns) {
+    b.style.display = (!q || b.dataset.name.includes(q)) ? '' : 'none';
+  }
+});
+
+const RATIOS = {
+  '16:9':[16,9], '16:10':[16,10], '21:9':[21,9], '4:3':[4,3],
+  '3:2':[3,2], '1:1':[1,1], '9:16':[9,16], '4:5':[4,5],
+};
+const PAPER = {
+  A4:[210,297], A3:[297,420], A5:[148,210],
+  Letter:[215.9,279.4], Legal:[215.9,355.6], Tabloid:[279.4,431.8],
+};
+const CANVAS_PRESETS = [
+  ['1920×1080',1920,1080], ['2560×1440',2560,1440], ['3840×2160',3840,2160],
+  ['1080×1080',1080,1080], ['1080×1920',1080,1920], ['1200×630',1200,630],
+];
+const presetsWrap = $('#presets');
+CANVAS_PRESETS.forEach(([label,w,h])=>{
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = label;
+  b.addEventListener('click',()=>{
+    state.width=w; state.height=h;
+    el.ratio.value = '';
+    syncUI(); scheduleRender();
+  });
+  presetsWrap.appendChild(b);
+});
+
+/* ============================================================
+   DOM REFS
+   ============================================================ */
+const el = {
+  w:$('#w'), h:$('#h'), scale:$('#scale'), ratio:$('#ratio'), dpi:$('#dpi'),
+  bg:$('#bg'), fg:$('#fg'), bg2:$('#bg2'), fg2:$('#fg2'),
+  gradientBg:$('#gradientBg'), gradientAngle:$('#gradientAngle'), gradientAngleVal:$('#gradientAngleVal'), gradientAngleCtrl:$('#gradientAngleCtrl'),
+  opacity:$('#opacity'), opacityVal:$('#opacityVal'), transparent:$('#transparent'),
+  spacing:$('#spacing'), spacingVal:$('#spacingVal'),
+  angle:$('#angle'), angleVal:$('#angleVal'),
+  offsetX:$('#offsetX'), offsetXVal:$('#offsetXVal'),
+  offsetY:$('#offsetY'), offsetYVal:$('#offsetYVal'),
+  lineCap:$('#lineCap'), lineCapField:$('#lineCapField'),
+  lineJoin:$('#lineJoin'), lineJoinField:$('#lineJoinField'),
+  stagger:$('#stagger'), staggerCtrl:$('#staggerCtrl'),
+  jitter:$('#jitter'), jitterCtrl:$('#jitterCtrl'), mirrorX:$('#mirrorX'), mirrorY:$('#mirrorY'),
+  dashPattern:$('#dashPattern'),
+  skewX:$('#skewX'), skewXVal:$('#skewXVal'),
+  skewY:$('#skewY'), skewYVal:$('#skewYVal'),
+  vscale:$('#vscale'), vscaleVal:$('#vscaleVal'),
+  blendMode:$('#blendMode'),
+  grain:$('#grain'), grainVal:$('#grainVal'),
+  vignette:$('#vignette'), vignetteVal:$('#vignetteVal'),
+  patGeoSection:$('#patGeoSection'), patGeoTitle:$('#patGeoTitle'), patGeoControls:$('#patGeoControls'),
+  info:$('#info'),
+  patGradient:$('#patGradient'), patGradientType:$('#patGradientType'), patGradientTypeField:$('#patGradientTypeField'), patGradientPreset:$('#patGradientPreset'), patGradientPresetField:$('#patGradientPresetField'), patGradientX:$('#patGradientX'), patGradientXVal:$('#patGradientXVal'), patGradientXCtrl:$('#patGradientXCtrl'), patGradientY:$('#patGradientY'), patGradientYVal:$('#patGradientYVal'), patGradientYCtrl:$('#patGradientYCtrl'), patGradientSize:$('#patGradientSize'), patGradientSizeVal:$('#patGradientSizeVal'), patGradientSizeCtrl:$('#patGradientSizeCtrl'), patGradientAngle:$('#patGradientAngle'), patGradientAngleVal:$('#patGradientAngleVal'), patGradientAngleCtrl:$('#patGradientAngleCtrl'),
+  patGradientMode:$('#patGradientMode'), patGradientModeField:$('#patGradientModeField'),
+  patGradientStart:$('#patGradientStart'), patGradientStartVal:$('#patGradientStartVal'), patGradientStartCtrl:$('#patGradientStartCtrl'),
+  patGradientEnd:$('#patGradientEnd'), patGradientEndVal:$('#patGradientEndVal'), patGradientEndCtrl:$('#patGradientEndCtrl'),
+};
+
+let lastGeoPattern = null;
+function buildPatGeoControls() {
+  const key = state.pattern;
+  const cfg = PATTERNS[key];
+  el.patGeoTitle.textContent = cfg.name + ' geometry';
+  el.patGeoControls.innerHTML = '';
+  el.patGeoSection.hidden = cfg.geo.length === 0;
+  const g = state.geo;
+  for (const d of cfg.geo) {
+    if (g[d.key] === undefined) g[d.key] = d.def;
+    const ctrl = document.createElement('div');
+    ctrl.className = 'ctrl';
+    const lbl = document.createElement('label');
+    lbl.htmlFor = 'geo_' + d.key;
+    lbl.innerHTML = `${d.label} <span class="val" id="geoval_${d.key}"></span>`;
+    ctrl.appendChild(lbl);
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.id = 'geo_' + d.key;
+    input.dataset.geokey = d.key;
+    input.dataset.unit = d.unit || '';
+    input.min = d.min; input.max = d.max; input.step = d.step;
+    input.value = g[d.key];
+    const val = ctrl.querySelector('.val');
+    input.addEventListener('input', () => {
+      const v = Number(input.value);
+      state.geo[d.key] = v;
+      val.textContent = d.unit ? v + d.unit : v;
+      scheduleRender();
+    });
+    ctrl.appendChild(input);
+    el.patGeoControls.appendChild(ctrl);
+    const v = g[d.key];
+    val.textContent = d.unit ? v + d.unit : v;
+    if (d.ratio) {
+      const dynMax = Math.max(d.min, Math.min(d.max, Math.floor(state.spacing * d.ratio)));
+      input.max = dynMax;
+      if (v > dynMax) { state.geo[d.key] = dynMax; input.value = dynMax; }
+      val.textContent = d.unit ? state.geo[d.key] + d.unit : state.geo[d.key];
+    }
+  }
+}
+
+function refreshGeoMaxes() {
+  const cfg = PATTERNS[state.pattern];
+  for (const d of cfg.geo) {
+    if (!d.ratio) continue;
+    const input = document.getElementById('geo_' + d.key);
+    if (!input) continue;
+    const dynMax = Math.max(d.min, Math.min(d.max, Math.floor(state.spacing * d.ratio)));
+    input.max = dynMax;
+    if (state.geo[d.key] > dynMax) {
+      state.geo[d.key] = dynMax;
+      input.value = dynMax;
+      const val = document.getElementById('geoval_' + d.key);
+      if (val) val.textContent = d.unit ? dynMax + d.unit : dynMax;
+    }
+  }
+}
+$('#spacing').addEventListener('input', refreshGeoMaxes);
+
+/* ============================================================
+   UI SYNC
+   ============================================================ */
+function syncUI() {
+  for (const b of patternBtns) {
+    const on = b.dataset.pattern === state.pattern;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+  const cfg = PATTERNS[state.pattern];
+
+  el.lineCapField.hidden = !cfg.hasStroke;
+  if (cfg.hasStroke) el.lineCap.value = state.lineCap;
+  el.lineJoinField.hidden = !cfg.hasStroke;
+  if (cfg.hasStroke) el.lineJoin.value = state.lineJoin;
+  el.staggerCtrl.hidden = !cfg.stagger;
+
+  el.w.value = state.width;
+  el.h.value = state.height;
+  el.scale.value = String(state.scale);
+
+  el.bg.value = state.bg;
+  el.fg.value = state.fg;
+  el.bg2.value = state.bg2;
+  el.fg2.value = state.fg2;
+  el.patGradient.checked = state.patGradient;
+  for (const key of ['patGradientTypeField','patGradientPresetField','patGradientXCtrl','patGradientYCtrl','patGradientSizeCtrl','patGradientAngleCtrl','patGradientModeField','patGradientStartCtrl','patGradientEndCtrl']) el[key].hidden = !state.patGradient;
+  el.patGradientType.value = state.patGradientType;
+  el.patGradientPreset.value = state.patGradientPreset;
+  el.patGradientX.value = state.patGradientX;
+  el.patGradientXVal.textContent = state.patGradientX + '%';
+  el.patGradientY.value = state.patGradientY;
+  el.patGradientYVal.textContent = state.patGradientY + '%';
+  el.patGradientSize.value = state.patGradientSize;
+  el.patGradientSizeVal.textContent = state.patGradientSize + '%';
+  el.patGradientAngle.value = state.patGradientAngle;
+  el.patGradientAngleVal.textContent = state.patGradientAngle + '°';
+  el.patGradientMode.value = state.patGradientMode;
+  el.patGradientStart.value = state.patGradientStart;
+  el.patGradientStartVal.textContent = state.patGradientStart + '%';
+  el.patGradientEnd.value = state.patGradientEnd;
+  el.patGradientEndVal.textContent = state.patGradientEnd + '%';
+  el.gradientBg.checked = state.gradientBg;
+  el.gradientAngleCtrl.hidden = !state.gradientBg;
+  el.gradientAngle.value = state.gradientAngle;
+  el.gradientAngleVal.textContent = state.gradientAngle + '°';
+
+  el.opacity.value = Math.round(state.opacity * 100);
+  el.opacityVal.textContent = Math.round(state.opacity * 100) + '%';
+  el.transparent.checked = state.transparent;
+
+  el.spacing.value = state.spacing;
+  el.spacingVal.textContent = state.spacing;
+  el.angle.value = state.angle;
+  el.angleVal.textContent = state.angle + '°';
+  el.offsetX.value = state.offsetX;
+  el.offsetXVal.textContent = state.offsetX;
+  el.offsetY.value = state.offsetY;
+  el.offsetYVal.textContent = state.offsetY;
+  el.stagger.checked = state.stagger;
+  el.jitter.checked = state.jitter;
+  el.mirrorX.checked = !!state.mirrorX;
+  el.mirrorY.checked = !!state.mirrorY;
+
+  el.dashPattern.value = state.dashPattern;
+  el.skewX.value = state.skewX;
+  el.skewXVal.textContent = state.skewX + '°';
+  el.skewY.value = state.skewY;
+  el.skewYVal.textContent = state.skewY + '°';
+  el.vscale.value = Math.round(state.vscale * 100);
+  el.vscaleVal.textContent = Math.round(state.vscale * 100) + '%';
+  el.blendMode.value = state.blendMode;
+  el.grain.value = Math.round(state.grain * 100);
+  el.grainVal.textContent = Math.round(state.grain * 100);
+  el.vignette.value = Math.round(state.vignette * 100);
+  el.vignetteVal.textContent = Math.round(state.vignette * 100);
+
+  if (lastGeoPattern !== state.pattern) {
+    buildPatGeoControls();
+    lastGeoPattern = state.pattern;
+  }
+
+  const outW = Math.round(state.width * state.scale);
+  const outH = Math.round(state.height * state.scale);
+  const ratio = (state.width / gcd(state.width, state.height)).toFixed(0) + ':' + (state.height / gcd(state.width, state.height)).toFixed(0);
+  el.info.innerHTML =
+    `<b>${cfg.name}</b> &nbsp;·&nbsp; ${state.width} × ${state.height} px &nbsp;·&nbsp; ${ratio} ` +
+    `&nbsp;·&nbsp; PNG <b>${outW} × ${outH}</b> px`;
+}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=b;b=a%b;a=t;}return a;}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+function onRange(input, key, div) {
+  input.addEventListener('input', () => {
+    state[key] = Number(input.value) / (div || 1);
+    syncUI(); scheduleRender();
+  });
+}
+onRange(el.patGradientAngle, 'patGradientAngle');
+for (const [input,key] of [[el.patGradientX,'patGradientX'],[el.patGradientY,'patGradientY']]) input.addEventListener('input', () => {
+  state[key] = Number(input.value); state.patGradientPreset = 'custom'; syncUI(); scheduleRender();
+});
+onRange(el.patGradientSize, 'patGradientSize');
+el.patGradientType.addEventListener('change', () => { state.patGradientType = el.patGradientType.value; scheduleRender(); });
+el.patGradientPreset.addEventListener('change', () => {
+  const presets = {center:[50,50],top:[50,0],bottom:[50,100],left:[0,50],right:[100,50],'top-left':[0,0],'top-right':[100,0],'bottom-left':[0,100],'bottom-right':[100,100]};
+  state.patGradientPreset = el.patGradientPreset.value;
+  if (presets[state.patGradientPreset]) [state.patGradientX,state.patGradientY] = presets[state.patGradientPreset];
+  syncUI(); scheduleRender();
+});
+onRange(el.patGradientStart, 'patGradientStart');
+onRange(el.patGradientEnd, 'patGradientEnd');
+el.patGradient.addEventListener('change', () => { state.patGradient = el.patGradient.checked; syncUI(); scheduleRender(); });
+el.patGradientMode.addEventListener('change', () => { state.patGradientMode = el.patGradientMode.value; scheduleRender(); });
+onRange(el.spacing, 'spacing');
+onRange(el.angle, 'angle');
+onRange(el.offsetX, 'offsetX');
+onRange(el.offsetY, 'offsetY');
+onRange(el.gradientAngle, 'gradientAngle');
+onRange(el.skewX, 'skewX');
+onRange(el.skewY, 'skewY');
+onRange(el.vscale, 'vscale', 100);
+onRange(el.opacity, 'opacity', 100);
+onRange(el.grain, 'grain', 100);
+onRange(el.vignette, 'vignette', 100);
+
+['bg','fg','bg2','fg2'].forEach(k => {
+  el[k].addEventListener('input', () => { state[k] = el[k].value; scheduleRender(); });
+});
+const QUICK_PALETTES = [
+  {name:'Midnight lime',colors:['#0b0d10','#c8ff3e','#1a2230','#7ad900']},
+  {name:'Ocean',colors:['#071b2b','#52d6e8','#123d56','#a1f0e4']},
+  {name:'Sunset',colors:['#241329','#ff8a5b','#4b2347','#ffd166']},
+  {name:'Lavender',colors:['#171525','#c6b7ff','#302b50','#f0b6ff']},
+  {name:'Paper',colors:['#f2eee5','#252525','#ded6c8','#777064']},
+  {name:'Forest',colors:['#101e18','#a7d88d','#203b2d','#e2bd75']},
+  {name:'Mono',colors:['#101010','#f2f2f2','#333333','#a8a8a8']},
+  {name:'Cyber',colors:['#090b20','#ff4fd8','#171d49','#43e7ff']}
+];
+const paletteList = $('#paletteList');
+QUICK_PALETTES.forEach(palette => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'palette-chip'; b.title = palette.name;
+  b.setAttribute('aria-label', 'Apply ' + palette.name + ' palette');
+  b.style.background = `linear-gradient(90deg, ${palette.colors.join(', ')})`;
+  b.addEventListener('click', () => {
+    ['bg','fg','bg2','fg2'].forEach((key,i) => { state[key] = palette.colors[i]; el[key].value = palette.colors[i]; });
+    scheduleRender(); showToast(palette.name + ' palette applied');
+  });
+  paletteList.appendChild(b);
+});
+el.gradientBg.addEventListener('change', () => { state.gradientBg = el.gradientBg.checked; syncUI(); scheduleRender(); });
+el.transparent.addEventListener('change', () => { state.transparent = el.transparent.checked; scheduleRender(); });
+el.stagger.addEventListener('change', () => { state.stagger = el.stagger.checked; scheduleRender(); });
+el.jitter.addEventListener('change', () => { state.jitter = el.jitter.checked; scheduleRender(); });
+el.mirrorX.addEventListener('change', () => { state.mirrorX = el.mirrorX.checked; scheduleRender(); });
+el.mirrorY.addEventListener('change', () => { state.mirrorY = el.mirrorY.checked; scheduleRender(); });
+el.scale.addEventListener('change', () => { state.scale = Number(el.scale.value); syncUI(); });
+el.lineCap.addEventListener('change', () => { state.lineCap = el.lineCap.value; scheduleRender(); });
+el.lineJoin.addEventListener('change', () => { state.lineJoin = el.lineJoin.value; scheduleRender(); });
+el.dashPattern.addEventListener('change', () => { state.dashPattern = el.dashPattern.value; scheduleRender(); });
+el.blendMode.addEventListener('change', () => { state.blendMode = el.blendMode.value; scheduleRender(); });
+
+function clampDim(v) { v = Math.round(Number(v) || 0); return Math.max(16, Math.min(8192, v)); }
+el.w.addEventListener('change', () => { state.width = clampDim(el.w.value); el.ratio.value=''; syncUI(); scheduleRender(); });
+el.h.addEventListener('change', () => { state.height = clampDim(el.h.value); el.ratio.value=''; syncUI(); scheduleRender(); });
+
+el.ratio.addEventListener('change', () => {
+  const val = el.ratio.value;
+  if (!val) return;
+  if (val.endsWith('P') || val.endsWith('L')) {
+    const key = val.slice(0, -1);
+    const orient = val.endsWith('P') ? 'P' : 'L';
+    const [wmm, hmm] = PAPER[key];
+    const dpi = Number(el.dpi.value);
+    const wpx = Math.round((wmm / 25.4) * dpi);
+    const hpx = Math.round((hmm / 25.4) * dpi);
+    if (orient === 'P') { state.width = wpx; state.height = hpx; }
+    else { state.width = hpx; state.height = wpx; }
+  } else {
+    const [rw, rh] = val.split(':').map(Number);
+    state.height = Math.round((state.width * rh) / rw);
+  }
+  syncUI(); scheduleRender();
+});
+el.dpi.addEventListener('change', () => {
+  if (el.ratio.value) el.ratio.dispatchEvent(new Event('change'));
+});
+
+$('#reset').addEventListener('click', () => {
+  Object.assign(state, DEFAULTS);
+  state.geo = geoDefaults(state.pattern);
+  state.geo._pattern = state.pattern;
+  el.ratio.value = '';
+  syncUI(); scheduleRender();
+});
+
+$('#randomize').addEventListener('click', () => {
+  const keys = Object.keys(PATTERNS);
+  state.pattern = keys[Math.floor(Math.random() * keys.length)];
+  const cfg = PATTERNS[state.pattern];
+  state.spacing = Math.round(14 + Math.random() * 90);
+  state.angle = Math.round(Math.random() * 90);
+  state.offsetX = Math.round((Math.random() - 0.5) * 140);
+  state.offsetY = Math.round((Math.random() - 0.5) * 140);
+  state.stagger = Math.random() > 0.4;
+  state.jitter = Math.random() > 0.75;
+  state.mirrorX = Math.random() > 0.72;
+  state.mirrorY = Math.random() > 0.82;
+  state.gradientBg = Math.random() > 0.7;
+  state.gradientAngle = Math.round(Math.random() * 360);
+  state.grain = Math.random() > 0.75 ? Math.random() * 0.5 : 0;
+  state.vignette = Math.random() > 0.8 ? Math.random() * 0.5 : 0;
+  state.geo = geoDefaults(state.pattern);
+  state.geo._pattern = state.pattern;
+  for (const d of cfg.geo) {
+    let hi = d.max;
+    if (d.ratio) hi = Math.min(d.max, Math.floor(state.spacing * d.ratio));
+    const r = d.min + Math.random() * (hi - d.min);
+    state.geo[d.key] = Math.round(r / d.step) * d.step;
+    state.geo[d.key] = Math.max(d.min, Math.min(hi, state.geo[d.key]));
+  }
+  syncUI(); scheduleRender();
+});
+
+/* ============================================================
+   PRESETS (localStorage)
+   ============================================================ */
+const PRESET_KEY = 'lattice_presets_v1';
+const POPUP_KEY = 'lattice_welcome_seen_v1';
+let presetMenuOpen = false;
+
+function loadPresets() {
+  try { return JSON.parse(localStorage.getItem(PRESET_KEY) || '[]'); } catch { return []; }
+}
+function savePresets(arr) { localStorage.setItem(PRESET_KEY, JSON.stringify(arr)); }
+
+function renderPresetList() {
+  const list = loadPresets();
+  const wrap = $('#presetList');
+  wrap.innerHTML = '';
+  if (list.length === 0) {
+    wrap.innerHTML = '<div class="preset-empty">No saved presets yet</div>';
+    return;
+  }
+  list.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'preset-row';
+    const loadBtn = document.createElement('button');
+    loadBtn.type = 'button';
+    loadBtn.className = 'preset-load';
+    loadBtn.textContent = p.name;
+    loadBtn.addEventListener('click', () => { applyPreset(i); closePresetMenu(); });
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'preset-del';
+    delBtn.textContent = '×';
+    delBtn.title = 'Delete preset';
+    delBtn.addEventListener('click', (e) => { e.stopPropagation(); deletePreset(i); });
+    row.appendChild(loadBtn);
+    row.appendChild(delBtn);
+    wrap.appendChild(row);
+  });
+}
+
+function applyPreset(idx) {
+  const list = loadPresets();
+  const p = list[idx];
+  if (!p) return;
+  const snap = (p.state && typeof p.state === 'object') ? JSON.parse(JSON.stringify(p.state)) : {};
+  // Start from defaults before applying a saved snapshot. Older presets may not
+  // contain newer fields; merging into the current state would leak settings
+  // (for example, Pattern Gradient) from the previously active design.
+  Object.assign(state, JSON.parse(JSON.stringify(DEFAULTS)), snap);
+  if (!state.geo || typeof state.geo !== 'object') state.geo = geoDefaults(state.pattern);
+  state.geo._pattern = state.pattern;
+  lastGeoPattern = null;
+  syncUI(); scheduleRender();
+  showToast(`Loaded "${p.name}"`);
+}
+
+function deletePreset(idx) {
+  const list = loadPresets();
+  list.splice(idx, 1);
+  savePresets(list);
+  renderPresetList();
+}
+
+function savePreset(name) {
+  name = (name || '').trim();
+  if (!name) name = 'Preset ' + (loadPresets().length + 1);
+  const list = loadPresets();
+  list.push({ name, state: JSON.parse(JSON.stringify({ ...state, geo: state.geo })) });
+  savePresets(list);
+  renderPresetList();
+  showToast(`Saved "${name}"`);
+}
+
+function closePresetMenu() {
+  $('#presetMenu').hidden = true;
+  presetMenuOpen = false;
+}
+
+$('#presetsBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  presetMenuOpen = !presetMenuOpen;
+  $('#presetMenu').hidden = !presetMenuOpen;
+  if (presetMenuOpen) renderPresetList();
+});
+$('#presetSaveBtn').addEventListener('click', () => {
+  const name = $('#presetName').value;
+  savePreset(name);
+  $('#presetName').value = '';
+});
+$('#presetName').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { savePreset($('#presetName').value); $('#presetName').value = ''; }
+});
+document.addEventListener('click', (e) => {
+  if (presetMenuOpen && !e.target.closest('.header-preset-wrap')) closePresetMenu();
+});
+
+/* ============================================================
+   WELCOME POPUP
+   ============================================================ */
+function showWelcome() { $('#welcomeOverlay').hidden = false; }
+function hideWelcome() {
+  $('#welcomeOverlay').hidden = true;
+  try { localStorage.setItem(POPUP_KEY, '1'); } catch {}
+}
+$('#welcomeStart').addEventListener('click', hideWelcome);
+$('#welcomeClose').addEventListener('click', hideWelcome);
+$('#welcomeOverlay').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) hideWelcome();
+});
+$('#helpBtn').addEventListener('click', showWelcome);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#welcomeOverlay').hidden) hideWelcome();
+});
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer = null;
+function showToast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.hidden = false;
+  t.classList.remove('hide');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    t.classList.add('hide');
+    setTimeout(() => { t.hidden = true; }, 300);
+  }, 2400);
+}
+
+/* ============================================================
+   EXPORT
+   ============================================================ */
+function buildParams(S) {
+  return {
+    pattern: state.pattern,
+    spacing: state.spacing * S,
+    angle: state.angle,
+    offsetX: state.offsetX * S,
+    offsetY: state.offsetY * S,
+    mirrorX: !!state.mirrorX,
+    mirrorY: !!state.mirrorY,
+    bg: state.bg, fg: state.fg, bg2: state.bg2, fg2: state.fg2,
+    opacity: state.opacity,
+    transparent: state.transparent,
+    stagger: state.stagger,
+    jitter: state.jitter,
+    lineCap: state.lineCap,
+    lineJoin: state.lineJoin,
+    gradientBg: state.gradientBg,
+    gradientAngle: state.gradientAngle,
+    dashPattern: state.dashPattern,
+    skewX: state.skewX,
+    skewY: state.skewY,
+    vscale: state.vscale,
+    blendMode: state.blendMode,
+    grain: state.grain,
+    vignette: state.vignette,
+    geo: scaledGeo(S),
+    patGradient: state.patGradient,
+    patGradientType: state.patGradientType,
+    patGradientPreset: state.patGradientPreset,
+    patGradientX: state.patGradientX,
+    patGradientY: state.patGradientY,
+    patGradientSize: state.patGradientSize,
+    patGradientAngle: state.patGradientAngle,
+    patGradientStart: state.patGradientStart,
+    patGradientEnd: state.patGradientEnd,
+    patGradientMode: state.patGradientMode,
+  };
+}
+
+function scaledGeo(S) {
+  const out = {};
+  for (const d of PATTERNS[state.pattern].geo) {
+    const v = state.geo[d.key] ?? d.def;
+    out[d.key] = d.ratio ? v * S : v;
+  }
+  return out;
+}
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function downloadPNG() {
+  const MAX_DIM = 16384;
+  const MAX_AREA = 128 * 1024 * 1024;
+  let s = state.scale;
+  if (state.width * s > MAX_DIM) s = MAX_DIM / state.width;
+  if (state.height * s > MAX_DIM) s = Math.min(s, MAX_DIM / state.height);
+  if (state.width * s * state.height * s > MAX_AREA) s = Math.sqrt(MAX_AREA / (state.width * state.height));
+  if (s < state.scale - 1e-6) showToast(`Scale limited to ${Math.floor(s*100)/100}× — browser canvas limit`);
+  const W = Math.max(1, Math.floor(state.width * s));
+  const H = Math.max(1, Math.floor(state.height * s));
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  try { renderPattern(ctx, W, H, buildParams(W / state.width)); }
+  catch (e) { showToast('Export failed — try a smaller canvas'); return; }
+  c.toBlob((blob) => {
+    if (!blob) { showToast('Export failed — try a smaller canvas'); return; }
+    const suffix = Math.abs(s - 1) > 1e-6 ? `@${Math.round(s*100)/100}x` : '';
+    triggerDownload(blob, `lattice-${state.pattern}-${state.width}x${state.height}${suffix}.png`);
+  }, 'image/png');
+}
+
+function downloadSVG() {
+  const W = state.width, H = state.height;
+  const ctx = new SVGCtx();
+  renderPattern(ctx, W, H, buildParams(1));
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">\n` +
+    ctx.els.join('\n') +
+    `\n</svg>\n`;
+  triggerDownload(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `lattice-${state.pattern}-${W}x${H}.svg`);
+}
+
+$('#dlPng').addEventListener('click', downloadPNG);
+$('#dlSvg').addEventListener('click', downloadSVG);
+window.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault(); downloadPNG();
+  }
+});
+
+/* ============================================================
+   RESIZE + BOOT
+   ============================================================ */
+let resizeTimer = null;
+if ('ResizeObserver' in window) {
+  new ResizeObserver(() => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(drawPreview, 40);
+  }).observe(canvasArea);
+}
+window.addEventListener('resize', scheduleRender);
+window.addEventListener('load', drawPreview);
+
+state.geo = geoDefaults(state.pattern);
+state.geo._pattern = state.pattern;
+lastGeoPattern = state.pattern;
+
+syncUI();
+requestAnimationFrame(drawPreview);
+setTimeout(drawPreview, 60);
+
+// Show welcome popup on first visit
+try {
+  if (!localStorage.getItem(POPUP_KEY)) {
+    setTimeout(showWelcome, 200);
+  }
+} catch {}
+
+})();
+</script>
+</body>
+</html>
