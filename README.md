@@ -1,4 +1,4 @@
-![motif logo](assets/icon.png)
+<img src="assets/icon.png" width="140" alt="Motif logo">
 # **Motif HQ Tool**
 This is a website for designers who need to make their own background pattern such as dots, grid, halftone, and others
 
