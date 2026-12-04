@@ -1,0 +1,12 @@
+![motif logo](assets/icon.png)
+# **Motif HQ Tool**
+This is a website for designers who need to make their own background pattern such as dots, grid, halftone, and others
+
+
+
+
+**I always hit a problem where i can't find the right pattern for my design**. So that i made this (of course with AIs helps)
+
+Don't worry, no need to pay, it's 100% free!
+
+Join my discord using the link in the website ok
